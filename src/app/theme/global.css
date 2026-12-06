@@ -114,6 +114,10 @@
   min-width: 0;
   overflow: hidden;
 }
+.app-header-crumbs .ant-breadcrumb ol {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
 .app-content.ant-layout-content {
   padding: 20px 24px;
   min-width: 0;
@@ -124,6 +128,14 @@
   }
   .app-content.ant-layout-content {
     padding: 12px;
+  }
+  /* Màn hẹp: breadcrumb chỉ giữ mức cuối (tên trang), không xuống dòng làm cao thanh trên. */
+  .app-header-crumbs .ant-breadcrumb li:not(:last-child) {
+    display: none;
+  }
+  .app-header-crumbs .ant-breadcrumb li:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }
 

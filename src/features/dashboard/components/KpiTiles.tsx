@@ -105,7 +105,7 @@ function Tile({ kpi }: { kpi: DashboardKpi }) {
 export function KpiTiles({ kpis, loading }: { kpis: DashboardKpi[]; loading: boolean }) {
   return (
     <section className="bg-card shadow-card rounded-md p-4" aria-label="Chỉ số tổng quan">
-      <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-2 gap-y-1 sm:gap-x-4 sm:gap-y-2 xl:grid-cols-4">
         {loading
           ? Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-16" />)
           : sortByDesign(kpis).map((kpi) => <Tile key={kpi.key} kpi={kpi} />)}

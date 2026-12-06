@@ -83,7 +83,8 @@ export function PageHeader({
         </div>
       </div>
       {actions && (
-        <Flex wrap align="center" gap={8} className="shrink-0">
+        // max-w-full: màn hẹp thì nhóm nút tự xuống hàng thay vì tràn ngang khỏi trang.
+        <Flex wrap align="center" gap={8} className="max-w-full shrink-0">
           {actions}
         </Flex>
       )}
