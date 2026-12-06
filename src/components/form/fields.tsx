@@ -32,6 +32,8 @@ interface BaseProps<T extends FieldValues> {
  */
 function hintFor(label: string, description: string | undefined, verb: 'Nhập' | 'Chọn') {
   if (description) return description
+  // Nhãn đã mở đầu bằng động từ ("Nhập lại mật khẩu") thì giữ nguyên, tránh "Nhập nhập lại…".
+  if (/^(nhập|chọn)\s/i.test(label)) return label
   const first = label.charAt(0)
   const rest = label.slice(1)
   return `${verb} ${first.toLocaleLowerCase('vi-VN')}${rest}`

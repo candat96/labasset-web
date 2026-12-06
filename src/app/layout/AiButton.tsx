@@ -36,7 +36,7 @@ export function AiButton() {
         aria-label="Trợ lý AI"
         data-testid="ai-header-button"
       >
-        <span className="hidden md:inline">AI Assistant</span>
+        <span className="hidden md:inline">Trợ lý AI</span>
       </Button>
     </Tooltip>
   )

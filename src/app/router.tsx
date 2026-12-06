@@ -183,7 +183,11 @@ const implemented: RouteObject[] = [
   },
   { path: 'reports/jobs', lazy: () => import('@/features/reports/pages/ReportJobsPage') },
   { path: 'assistant', lazy: () => import('@/features/assistant/pages/AssistantPage') },
-  { path: 'assistant/digest', lazy: () => import('@/features/assistant/pages/DigestPage') },
+  {
+    path: 'assistant/digest',
+    lazy: () => import('@/features/assistant/pages/DigestPage'),
+    handle: { crumb: 'Tóm tắt tuần' },
+  },
 ]
 
 const sysImplemented = [

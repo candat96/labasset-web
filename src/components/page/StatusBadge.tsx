@@ -27,7 +27,8 @@ export function StatusBadge({
 }) {
   const { variant, icon: Icon } = TONES[status]
   return (
-    <Badge variant={variant} dot className={cn('gap-1 px-2', className)}>
+    // Chỉ icon (không thêm chấm): một dấu hiệu là đủ, icon giúp người không phân biệt màu.
+    <Badge variant={variant} className={cn('gap-1 px-2', className)}>
       <Icon className="size-3" aria-hidden />
       {label}
     </Badge>

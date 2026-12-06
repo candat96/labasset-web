@@ -27,7 +27,7 @@ export function FormFooter({
   return (
     <div
       className={cn(
-        'bg-card border-divider sticky bottom-0 z-10 -mx-1 mt-6 flex items-center justify-between gap-3 border-t px-1 py-3',
+        'bg-card border-divider sticky bottom-0 z-10 mt-6 flex items-center justify-between gap-3 border-t py-3',
         className,
       )}
     >

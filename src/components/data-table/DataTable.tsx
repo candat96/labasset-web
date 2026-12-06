@@ -211,14 +211,15 @@ export function DataTable<T>({
           "Cột" — thu gọn lại thay vì để một dải trắng rỗng cao bằng hàng lọc. */}
       <div
         className={cn(
-          'bg-card flex items-end justify-between gap-3 border-b border-(--c-border) px-4',
+          // Màn hẹp: bộ lọc chiếm trọn một hàng, nút bên phải xuống hàng dưới (không bóp ô lọc).
+          'bg-card flex flex-wrap items-end justify-between gap-3 border-b border-(--c-border) px-4',
           toolbarLeft ? 'py-3' : 'py-2',
         )}
       >
-        <div className="min-w-0 flex-1">
+        <div className="max-sm:basis-full min-w-0 flex-1">
           {toolbarLeft && (hasFilterBar ? toolbarLeft : <FilterBar>{toolbarLeft}</FilterBar>)}
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
           {toolbarRight}
           <ColumnToggle table={table} />
         </div>
