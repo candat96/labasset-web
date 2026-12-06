@@ -4,7 +4,7 @@ import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders, fakeSession, fakeUser } from '@/test/utils'
 import { useAuthStore } from '@/stores/auth.store'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { Component as DepartmentsPage } from './DepartmentsPage'
 
 const dept = (over: Partial<Record<string, unknown>> = {}) => ({

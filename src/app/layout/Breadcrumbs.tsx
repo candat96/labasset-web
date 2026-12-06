@@ -1,14 +1,7 @@
-import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useMatches } from 'react-router'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from '@/components/ui/breadcrumb'
+import { Breadcrumb } from 'antd'
+import type { BreadcrumbItemType } from 'antd/es/breadcrumb/Breadcrumb'
 import { findMenuItem } from '@/routes/menu'
 
 export interface CrumbHandle {
@@ -35,39 +28,28 @@ export function Breadcrumbs() {
     if (label && crumbs[crumbs.length - 1]?.label !== label) crumbs.push({ label })
   }
 
-  return (
-    <Breadcrumb>
-      <BreadcrumbList>
-        <BreadcrumbItem>
-          {pathname === '/' ? (
-            <BreadcrumbPage>{t('breadcrumb.home')}</BreadcrumbPage>
-          ) : (
-            <BreadcrumbLink asChild>
-              <Link to="/">{t('breadcrumb.home')}</Link>
-            </BreadcrumbLink>
-          )}
-        </BreadcrumbItem>
-        {pathname !== '/' &&
-          crumbs.map((c, i) => {
-            const last = i === crumbs.length - 1
-            return (
-              <Fragment key={`${c.label}-${i}`}>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  {last ? (
-                    <BreadcrumbPage>{c.label}</BreadcrumbPage>
-                  ) : c.to ? (
-                    <BreadcrumbLink asChild>
-                      <Link to={c.to}>{c.label}</Link>
-                    </BreadcrumbLink>
-                  ) : (
-                    <span>{c.label}</span>
-                  )}
-                </BreadcrumbItem>
-              </Fragment>
-            )
-          })}
-      </BreadcrumbList>
-    </Breadcrumb>
-  )
+  const home = t('breadcrumb.home')
+  const items: BreadcrumbItemType[] = [
+    {
+      title:
+        pathname === '/' ? <span aria-current="page">{home}</span> : <Link to="/">{home}</Link>,
+    },
+  ]
+  if (pathname !== '/')
+    crumbs.forEach((c, i) => {
+      const last = i === crumbs.length - 1
+      items.push({
+        title: last ? (
+          <span aria-current="page" className="app-crumb-current">
+            {c.label}
+          </span>
+        ) : c.to ? (
+          <Link to={c.to}>{c.label}</Link>
+        ) : (
+          c.label
+        ),
+      })
+    })
+
+  return <Breadcrumb items={items} />
 }

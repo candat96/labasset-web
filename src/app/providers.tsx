@@ -1,9 +1,15 @@
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { App as AntApp, ConfigProvider } from 'antd'
+import viVN from 'antd/locale/vi_VN'
+import dayjs from 'dayjs'
+import 'dayjs/locale/vi'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { Toaster } from '@/components/ui/sonner'
-import { ThemeProvider } from './theme'
+import { theme } from './theme/tokens'
+import { bindToast } from '@/lib/toast'
 import { isApiError } from '@/api/errors'
+
+dayjs.locale('vi')
 
 export const queryClient = new QueryClient({
   defaultOptions: {
@@ -17,15 +23,40 @@ export const queryClient = new QueryClient({
   },
 })
 
+/** Gắn instance `message` có theme của <App> antd cho `toast` (gọi được ngoài component). */
+function ToastBinder() {
+  const { message } = AntApp.useApp()
+  useEffect(() => {
+    bindToast(message)
+    return () => bindToast(null)
+  }, [message])
+  return null
+}
+
+/** ConfigProvider + App của Ant Design với theme dùng chung clinic-web. */
+export function AntdProvider({ children }: { children: ReactNode }) {
+  return (
+    <ConfigProvider
+      locale={viVN}
+      theme={theme}
+      // Danh sách thả xuống rộng theo nội dung (tối thiểu bằng ô) — không cắt chữ
+      popupMatchSelectWidth={false}
+      pagination={{ showSizeChanger: true }}
+    >
+      <AntApp message={{ maxCount: 3, top: 72 }}>
+        <ToastBinder />
+        {children}
+      </AntApp>
+    </ConfigProvider>
+  )
+}
+
 export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
-        <TooltipProvider>
-          {children}
-          <Toaster richColors position="bottom-right" closeButton />
-        </TooltipProvider>
-      </ThemeProvider>
+      <AntdProvider>
+        <TooltipProvider>{children}</TooltipProvider>
+      </AntdProvider>
     </QueryClientProvider>
   )
 }

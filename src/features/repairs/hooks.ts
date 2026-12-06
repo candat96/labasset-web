@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { api as http, unwrapAs } from '@/api/client'
 import { pageQuery } from '@/api/paths'
 import { messageFor } from '@/api/errors'

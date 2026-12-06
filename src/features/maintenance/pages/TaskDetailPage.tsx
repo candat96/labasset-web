@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import { PageMeta } from '@/components/page/PageHeader'
 import { DetailLayout } from '@/components/detail-layout'
 import { SectionCard } from '@/components/page/SectionCard'

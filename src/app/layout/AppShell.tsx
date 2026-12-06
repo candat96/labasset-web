@@ -1,40 +1,51 @@
 import { AnnouncementBanner } from '@/components/announcement-banner'
-import { Suspense } from 'react'
+import { Suspense, useState, type CSSProperties } from 'react'
 import { Outlet } from 'react-router'
-import { Skeleton } from '@/components/ui/skeleton'
-import { NavRail } from './NavRail'
+import { Grid, Layout, Skeleton } from 'antd'
+import { SideNav, SIDER_COLLAPSED_WIDTH, SIDER_WIDTH, useSideNavCollapsed } from './SideNav'
 import { Topbar } from './Topbar'
 import { NotificationBell } from './NotificationBell'
 import { useBootstrapSession, usePublicSettings } from '@/features/auth/hooks'
 
 export function PageSkeleton() {
   return (
-    <div className="space-y-3" aria-busy>
-      <Skeleton className="h-7 w-48" />
-      <Skeleton className="h-9 w-full" />
-      <Skeleton className="h-64 w-full" />
+    <div aria-busy>
+      <Skeleton active paragraph={{ rows: 6 }} />
     </div>
   )
 }
 
+/** Khung ứng dụng: menu trái cố định + thanh trên + nội dung (bố cục giống clinic-web). */
 export function AppShell() {
   useBootstrapSession()
   usePublicSettings()
+  const [collapsed, setCollapsed] = useSideNavCollapsed()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const screens = Grid.useBreakpoint()
+  const isMobile = screens.md === false
+  const left = isMobile ? 0 : collapsed ? SIDER_COLLAPSED_WIDTH : SIDER_WIDTH
+
   return (
-    <div className="flex min-h-dvh">
-      <NavRail />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar notifications={<NotificationBell />} />
+    <Layout className="app-shell" hasSider>
+      <SideNav
+        collapsed={collapsed}
+        onCollapse={setCollapsed}
+        mobileOpen={mobileOpen}
+        onMobileClose={() => setMobileOpen(false)}
+      />
+      {/* --content-left: mép trái vùng nội dung để thanh nút ghim đáy (.sticky-actions) đặt đúng chỗ */}
+      <Layout style={{ minWidth: 0, '--content-left': `${left}px` } as CSSProperties}>
+        <Topbar
+          notifications={<NotificationBell />}
+          onOpenMenu={isMobile ? () => setMobileOpen(true) : undefined}
+        />
         <AnnouncementBanner />
-        {/* Vùng nội dung nền xám, thẻ trắng nổi lên — theo Figma Medone. */}
-        <main className="bg-surface-2 flex-1">
-          <div className="w-full px-3 py-3 sm:px-4 sm:py-4">
-            <Suspense fallback={<PageSkeleton />}>
-              <Outlet />
-            </Suspense>
-          </div>
-        </main>
-      </div>
-    </div>
+        <Layout.Content className="app-content">
+          <Suspense fallback={<PageSkeleton />}>
+            <Outlet />
+          </Suspense>
+        </Layout.Content>
+      </Layout>
+    </Layout>
   )
 }

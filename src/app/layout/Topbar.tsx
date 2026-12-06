@@ -1,41 +1,40 @@
 import type { ReactNode } from 'react'
-import { useEffect, useState } from 'react'
+import { Button, Flex, Layout } from 'antd'
+import { MenuOutlined } from '@ant-design/icons'
 import { Breadcrumbs } from './Breadcrumbs'
-import { SectionTabs } from './SectionTabs'
-import { Brand } from './Brand'
 import { GlobalSearch } from './GlobalSearch'
 import { UserMenu } from './UserMenu'
 import { AiButton } from './AiButton'
-import { cn } from '@/lib/utils'
 
-export function Topbar({ notifications }: { notifications?: ReactNode }) {
-  // Header nền --background, không viền — chỉ có bóng khi cuộn (handoff 10 §5).
-  const [scrolled, setScrolled] = useState(false)
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 0)
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+/** Thanh trên: đường dẫn trang bên trái, tìm kiếm / thông báo / AI / tài khoản bên phải. */
+export function Topbar({
+  notifications,
+  onOpenMenu,
+}: {
+  notifications?: ReactNode
+  /** Có = màn hẹp: hiện nút mở menu trái dạng ngăn kéo. */
+  onOpenMenu?: () => void
+}) {
   return (
-    <header
-      className={cn(
-        'bg-card border-divider sticky top-0 z-20 flex h-[68px] shrink-0 items-center gap-3 border-b px-4 transition-shadow',
-        scrolled && 'shadow-[0_1px_2px_rgb(15_23_42/0.06),0_2px_6px_rgb(15_23_42/0.08)]',
+    <Layout.Header className="app-header">
+      {onOpenMenu && (
+        <Button
+          type="text"
+          icon={<MenuOutlined />}
+          onClick={onOpenMenu}
+          aria-label="Mở menu"
+          data-testid="mobile-menu"
+        />
       )}
-    >
-      <Brand />
-      {/* Tab nhóm căn giữa như Figma; màn hẹp thì thay bằng breadcrumb. */}
-      <div className="flex min-w-0 flex-1 items-center justify-center gap-3">
-        <SectionTabs />
-        <div className="w-full text-[13px] lg:hidden">
-          <Breadcrumbs />
-        </div>
+      <div className="app-header-crumbs">
+        <Breadcrumbs />
       </div>
-      <GlobalSearch />
-      {notifications}
-      <AiButton />
-      <UserMenu />
-    </header>
+      <Flex align="center" gap={8} style={{ flexShrink: 0 }}>
+        <GlobalSearch />
+        {notifications}
+        <AiButton />
+        <UserMenu />
+      </Flex>
+    </Layout.Header>
   )
 }

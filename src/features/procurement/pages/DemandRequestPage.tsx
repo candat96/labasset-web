@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import Big from 'big.js'
-import { toast } from 'sonner'
+import { toast } from '@/lib/toast'
 import {
   CalendarClock,
   CalendarRange,

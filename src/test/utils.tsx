@@ -3,7 +3,7 @@ import { render } from '@testing-library/react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { createMemoryRouter, RouterProvider, type RouteObject } from 'react-router'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { Toaster } from 'sonner'
+import { AntdProvider } from '@/app/providers'
 import '@/lib/i18n'
 
 /** Render trong QueryClient + memory router; trả router để kiểm tra điều hướng. */
@@ -19,10 +19,11 @@ export function renderWithProviders(
   })
   const result = render(
     <QueryClientProvider client={client}>
-      <TooltipProvider>
-        <RouterProvider router={router} />
-        <Toaster />
-      </TooltipProvider>
+      <AntdProvider>
+        <TooltipProvider>
+          <RouterProvider router={router} />
+        </TooltipProvider>
+      </AntdProvider>
     </QueryClientProvider>,
   )
   return { ...result, router, client }

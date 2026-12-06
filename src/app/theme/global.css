@@ -1,0 +1,375 @@
+/*
+ * Ghi đè Ant Design dùng chung, đồng bộ clinic-web (D:\datcv\clinic-web\src\app\theme\global.css).
+ * Biến --c-* do applyCssVars() sinh từ tokens.ts. Không viết mã hex ở đây.
+ * Quy tắc cho thẻ HTML trần đặt trong @layer base để không đè class Tailwind.
+ */
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--c-bg);
+    color: var(--c-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  /* Trang luôn giữ chỗ thanh cuộn dọc: danh sách ngắn ↔ dài không làm cả trang nhảy ngang */
+  html {
+    scrollbar-gutter: stable;
+  }
+}
+
+/* ===== Khung ứng dụng ===== */
+.app-shell {
+  min-height: 100dvh;
+}
+
+/* Menu trái: cố định chiều cao màn hình, cuộn riêng phần menu — trang dài không kéo menu đi */
+.side-nav.ant-layout-sider {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  border-right: 1px solid var(--c-border);
+  z-index: 30;
+}
+.side-nav-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.side-nav-brand {
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 16px;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--c-border);
+  overflow: hidden;
+}
+.ant-layout-sider-collapsed .side-nav-brand {
+  justify-content: center;
+  padding: 0;
+}
+.side-nav-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-input) transparent;
+  padding: 8px;
+}
+.side-nav-foot {
+  flex-shrink: 0;
+  padding: 8px;
+  border-top: 1px solid var(--c-border);
+}
+.side-nav-menu.ant-menu-inline-collapsed {
+  width: 100%;
+}
+/* Tên mục dài xuống dòng hiện đủ thay vì cắt "…" (giống menu clinic-web) */
+.side-nav-menu.ant-menu-inline .ant-menu-item,
+.side-nav-menu.ant-menu-inline .ant-menu-submenu-title {
+  height: auto;
+  min-height: 40px;
+  line-height: 1.4;
+  padding-top: 9px;
+  padding-bottom: 9px;
+  white-space: normal;
+}
+.side-nav-menu.ant-menu-inline .ant-menu-title-content {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+}
+.side-nav-menu .ant-menu-item a {
+  color: inherit;
+}
+.side-nav-menu .ant-menu-submenu-selected > .ant-menu-submenu-title {
+  color: var(--c-brand-hover);
+  font-weight: 600;
+}
+.side-nav-menu svg.lucide {
+  flex-shrink: 0;
+}
+
+/* Thanh trên */
+.app-header.ant-layout-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  line-height: normal;
+  border-bottom: 1px solid var(--c-border);
+}
+.app-header-crumbs {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.app-content.ant-layout-content {
+  padding: 20px 24px;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .app-header.ant-layout-header {
+    padding: 0 12px;
+  }
+  .app-content.ant-layout-content {
+    padding: 12px;
+  }
+}
+
+/* ===== Tiện ích dùng chung ===== */
+.page-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+.surface {
+  background: var(--c-card);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+/* Ngày giờ trong bảng / danh sách: một dòng, chữ số đều cột */
+.dt {
+  white-space: nowrap;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.row-clickable {
+  cursor: pointer;
+}
+
+/* Thanh nút thao tác chính ghim ở đáy vùng nội dung */
+.sticky-actions {
+  position: fixed;
+  bottom: 0;
+  left: var(--content-left, 0px);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 24px;
+  background: var(--c-card);
+  border-top: 1px solid var(--c-border);
+  box-shadow: 0 -4px 12px color-mix(in srgb, var(--c-fg) 8%, transparent);
+}
+.app-content:has(.sticky-actions) {
+  padding-bottom: 88px !important;
+}
+
+/* ===== Ghi đè antd (giống clinic-web) ===== */
+.ant-menu-item,
+.ant-menu-submenu-title {
+  font-weight: 500;
+}
+.ant-menu-item-group-title,
+.ant-form-item-label > label,
+.ant-descriptions-item-label,
+.ant-tabs-tab {
+  font-weight: 600;
+}
+.ant-table-thead > tr > th {
+  font-weight: 700 !important;
+}
+.ant-card-head-title {
+  font-weight: 700;
+}
+.ant-card-small > .ant-card-head {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+/* Tab dạng "line": các nút tách rời, tab đang chọn nền brand chữ trắng */
+.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  font-weight: 700;
+}
+.ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav {
+  margin-bottom: 12px;
+}
+.ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav::before {
+  border-bottom: 0;
+}
+.ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav .ant-tabs-ink-bar {
+  display: none;
+}
+.ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav .ant-tabs-tab {
+  padding: 6px 14px;
+  border: 1px solid var(--c-border);
+  border-radius: 8px;
+  background: var(--c-muted);
+  color: var(--c-fg);
+  transition:
+    background 0.15s,
+    border-color 0.15s,
+    color 0.15s;
+}
+.ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav .ant-tabs-tab + .ant-tabs-tab {
+  margin-left: 6px;
+}
+.ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav .ant-tabs-tab:hover {
+  border-color: var(--c-brand);
+  color: var(--c-brand);
+  background: var(--c-brand-tint);
+}
+.ant-tabs-top:not(.ant-tabs-card) > .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {
+  background: var(--c-brand);
+  border-color: var(--c-brand);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+.ant-tabs-top:not(.ant-tabs-card)
+  > .ant-tabs-nav
+  .ant-tabs-tab.ant-tabs-tab-active
+  .ant-tabs-tab-btn {
+  color: var(--c-card) !important;
+}
+.ant-tabs-tab-btn > .ant-badge {
+  color: inherit;
+}
+.ant-segmented .ant-segmented-item-selected {
+  font-weight: 700;
+}
+.ant-segmented .ant-segmented-item-label {
+  font-weight: 600;
+}
+
+/* Modal neo cạnh trên: lọc danh sách trong modal không làm modal nhảy lên xuống */
+.ant-modal-wrap {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.ant-modal-wrap:has(> .ant-modal-confirm) {
+  align-items: center;
+}
+.ant-modal-wrap .ant-modal {
+  top: 0;
+  margin: max(24px, 6vh) auto 24px;
+  padding-bottom: 0;
+}
+.ant-modal:not(.ant-modal-confirm) .ant-modal-body {
+  max-height: calc(100vh - 180px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+
+/* Ô nhập bị khoá (chỉ xem): chữ vẫn đen để đọc rõ */
+.ant-input[disabled],
+.ant-input-disabled,
+.ant-input-affix-wrapper-disabled .ant-input,
+.ant-input-number-disabled .ant-input-number-input,
+.ant-picker-disabled .ant-picker-input > input,
+.ant-select-disabled .ant-select-selection-item,
+textarea.ant-input[disabled] {
+  color: var(--c-fg) !important;
+  -webkit-text-fill-color: var(--c-fg);
+  opacity: 1;
+}
+
+/* In: ẩn khung ứng dụng, giữ nội dung */
+@media print {
+  .side-nav,
+  .app-header,
+  .print\:hidden {
+    display: none !important;
+  }
+  .app-content.ant-layout-content {
+    padding: 0 !important;
+  }
+}
+
+/* Logo trang hệ thống */
+.sys-logo {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--c-brand);
+  color: var(--c-card);
+  flex-shrink: 0;
+}
+
+/* Thông báo (chuông trên header) */
+.notif-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 384px;
+  overflow: auto;
+}
+.notif-list > li + li {
+  border-top: 1px solid var(--c-border);
+}
+.notif-item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.notif-item:hover {
+  background: var(--c-muted);
+}
+.notif-item--unread {
+  background: color-mix(in srgb, var(--c-brand-tint) 55%, transparent);
+}
+.notif-item__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.notif-item--unread .notif-item__title {
+  font-weight: 600;
+}
+.notif-item__body {
+  color: var(--c-muted-fg);
+  font-size: 12px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.notif-item__time {
+  color: var(--c-muted-fg);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* Kết quả tìm kiếm toàn cục */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.search-row--active {
+  background: var(--c-brand-tint);
+}
+.app-crumb-current {
+  color: var(--c-fg);
+  font-weight: 600;
+}
+@media (max-width: 1023px) {
+  .user-menu-text {
+    display: none !important;
+  }
+}

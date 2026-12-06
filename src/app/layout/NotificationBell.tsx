@@ -1,13 +1,10 @@
 import { useState } from 'react'
 import { notificationLink } from '@/lib/notification-link'
-import { Bell } from 'lucide-react'
+import { BellOutlined } from '@ant-design/icons'
+import { Badge, Button, Divider, Empty, Flex, Popover, Typography } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { Separator } from '@/components/ui/separator'
 import { formatRelative } from '@/lib/format/date'
-import { cn } from '@/lib/utils'
 import {
   useMarkAllRead,
   useMarkRead,
@@ -34,72 +31,74 @@ export function NotificationBell() {
     if (path) navigate(path)
   }
 
-  return (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
+  const content = (
+    <div style={{ width: 380, maxWidth: 'calc(100vw - 32px)' }}>
+      <Flex align="center" justify="space-between" style={{ padding: '8px 12px' }}>
+        <Typography.Text strong>{tn('title')}</Typography.Text>
         <Button
-          variant="ghost"
-          size="icon"
-          className="bg-muted text-muted-foreground hover:bg-muted/80 relative size-10 rounded-full"
-          aria-label={`${tn('title')}${unread ? ` (${unread} ${tn('unread').toLowerCase()})` : ''}`}
+          type="link"
+          size="small"
+          disabled={unread === 0 || markAll.isPending}
+          onClick={() => markAll.mutate()}
         >
-          <Bell className="size-[18px]" aria-hidden />
-          {unread > 0 && (
-            <span
-              data-testid="unread-badge"
-              className="bg-destructive text-destructive-foreground absolute -top-0.5 -right-0.5 min-w-4 rounded-full px-1 text-center text-[12px] leading-4 font-semibold"
-            >
-              {unread > 99 ? '99+' : unread}
-            </span>
-          )}
+          {t('actions.markAllRead')}
         </Button>
-      </PopoverTrigger>
-      <PopoverContent align="end" className="w-96 p-0">
-        <div className="flex items-center justify-between px-3 py-2">
-          <div className="font-medium">{tn('title')}</div>
-          <Button
-            variant="ghost"
-            size="sm"
-            disabled={unread === 0 || markAll.isPending}
-            onClick={() => markAll.mutate()}
-          >
-            {t('actions.markAllRead')}
-          </Button>
-        </div>
-        <Separator />
-        <ul className="max-h-96 divide-y overflow-auto">
-          {list.data?.items.length ? (
-            list.data.items.map((n) => (
-              <li key={n.id}>
-                <button
-                  type="button"
-                  className={cn(
-                    'hover:bg-accent w-full px-3 py-2 text-left',
-                    !n.readAt && 'bg-primary/5',
-                  )}
-                  onClick={() => openItem(n)}
-                >
-                  <div className={cn('truncate text-sm', !n.readAt && 'font-semibold')}>
-                    {n.title}
-                  </div>
-                  <div className="text-muted-foreground line-clamp-2 text-xs">{n.body}</div>
-                  <div className="text-muted-foreground mt-0.5 text-[12px]">
-                    {formatRelative(n.createdAt)}
-                  </div>
-                </button>
-              </li>
-            ))
-          ) : (
-            <li className="text-muted-foreground px-3 py-6 text-center text-sm">{tn('empty')}</li>
-          )}
-        </ul>
-        <Separator />
-        <div className="px-3 py-2 text-center text-sm">
-          <Link to="/notifications" className="text-primary hover:underline">
-            {t('actions.viewAll')}
-          </Link>
-        </div>
-      </PopoverContent>
+      </Flex>
+      <Divider style={{ margin: 0 }} />
+      <ul className="notif-list">
+        {list.data?.items.length ? (
+          list.data.items.map((n) => (
+            <li key={n.id}>
+              <button
+                type="button"
+                className={n.readAt ? 'notif-item' : 'notif-item notif-item--unread'}
+                onClick={() => openItem(n)}
+              >
+                <div className="notif-item__title">{n.title}</div>
+                <div className="notif-item__body">{n.body}</div>
+                <div className="notif-item__time">{formatRelative(n.createdAt)}</div>
+              </button>
+            </li>
+          ))
+        ) : (
+          <li style={{ padding: 16 }}>
+            <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={tn('empty')} />
+          </li>
+        )}
+      </ul>
+      <Divider style={{ margin: 0 }} />
+      <div style={{ padding: '8px 12px', textAlign: 'center' }}>
+        <Link to="/notifications" onClick={() => setOpen(false)}>
+          {t('actions.viewAll')}
+        </Link>
+      </div>
+    </div>
+  )
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={setOpen}
+      trigger="click"
+      placement="bottomRight"
+      content={content}
+      styles={{ body: { padding: 0 } }}
+      arrow={false}
+    >
+      <Badge
+        count={unread}
+        overflowCount={99}
+        size="small"
+        offset={[-4, 4]}
+        data-testid={unread > 0 ? 'unread-badge' : undefined}
+      >
+        <Button
+          type="text"
+          shape="circle"
+          icon={<BellOutlined style={{ fontSize: 18 }} />}
+          aria-label={`${tn('title')}${unread ? ` (${unread} ${tn('unread').toLowerCase()})` : ''}`}
+        />
+      </Badge>
     </Popover>
   )
 }

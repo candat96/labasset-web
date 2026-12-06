@@ -1,32 +1,15 @@
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
+import { useNavigate } from 'react-router'
+import { Avatar, Button, Dropdown, Flex, Typography } from 'antd'
 import {
-  KeyRound,
-  LogOut,
-  MonitorSmartphone,
-  Moon,
-  PenLine,
-  Sun,
-  SunMoon,
-  User,
-} from 'lucide-react'
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-  DropdownMenuSub,
-  DropdownMenuSubContent,
-  DropdownMenuSubTrigger,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+  DownOutlined,
+  EditOutlined,
+  KeyOutlined,
+  LaptopOutlined,
+  LogoutOutlined,
+  UserOutlined,
+} from '@ant-design/icons'
 import { useAuthStore } from '@/stores/auth.store'
-import { useTheme, type Theme } from '@/app/theme'
 
 function initials(name: string) {
   return name
@@ -39,72 +22,55 @@ function initials(name: string) {
 
 export function UserMenu() {
   const { t } = useTranslation()
+  const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const logout = useAuthStore((s) => s.logout)
-  const { theme, setTheme } = useTheme()
   if (!user) return null
   const roles = user.roles.map((r) => t(`auth:roles.${r}`, { defaultValue: r })).join(', ')
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="h-9 gap-2 px-2" aria-label={user.fullName}>
-          <Avatar className="size-7">
-            <AvatarFallback className="text-xs">{initials(user.fullName)}</AvatarFallback>
+    <Dropdown
+      trigger={['click']}
+      placement="bottomRight"
+      menu={{
+        items: [
+          { key: '/profile', icon: <UserOutlined />, label: t('menu:items.profile') },
+          { key: '/change-password', icon: <KeyOutlined />, label: t('menu:items.changePassword') },
+          {
+            key: '/settings/signing',
+            icon: <EditOutlined />,
+            label: t('menu:items.signingProfile'),
+          },
+          { key: '/sessions', icon: <LaptopOutlined />, label: t('menu:items.sessions') },
+          { type: 'divider' },
+          { key: 'logout', icon: <LogoutOutlined />, danger: true, label: t('actions.logout') },
+        ],
+        onClick: ({ key }) => (key === 'logout' ? logout('manual') : navigate(key)),
+      }}
+    >
+      <Button type="text" style={{ height: 44, paddingInline: 6 }} aria-label={user.fullName}>
+        <Flex align="center" gap={8}>
+          <Avatar
+            size={30}
+            style={{
+              background: 'var(--c-brand-tint)',
+              color: 'var(--c-brand-hover)',
+              fontWeight: 700,
+            }}
+          >
+            {initials(user.fullName)}
           </Avatar>
-          <span className="hidden max-w-40 truncate text-sm md:inline">{user.fullName}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-60">
-        <DropdownMenuLabel className="font-normal">
-          <div className="truncate font-medium">{user.fullName}</div>
-          <div className="text-muted-foreground truncate text-xs">{roles}</div>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link to="/profile">
-            <User /> {t('menu:items.profile')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/change-password">
-            <KeyRound /> {t('menu:items.changePassword')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/settings/signing">
-            <PenLine /> {t('menu:items.signingProfile')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuItem asChild>
-          <Link to="/sessions">
-            <MonitorSmartphone /> {t('menu:items.sessions')}
-          </Link>
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuSub>
-          <DropdownMenuSubTrigger>
-            <SunMoon /> {t('theme.label')}
-          </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
-            <DropdownMenuRadioGroup value={theme} onValueChange={(v) => setTheme(v as Theme)}>
-              <DropdownMenuRadioItem value="light">
-                <Sun /> {t('theme.light')}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="dark">
-                <Moon /> {t('theme.dark')}
-              </DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="system">
-                <SunMoon /> {t('theme.system')}
-              </DropdownMenuRadioItem>
-            </DropdownMenuRadioGroup>
-          </DropdownMenuSubContent>
-        </DropdownMenuSub>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => logout('manual')}>
-          <LogOut /> {t('actions.logout')}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <Flex vertical align="start" className="user-menu-text" style={{ lineHeight: 1.2 }}>
+            <span style={{ fontWeight: 600, maxWidth: 180 }} className="truncate">
+              {user.fullName}
+            </span>
+            <Typography.Text type="secondary" ellipsis style={{ fontSize: 12, maxWidth: 180 }}>
+              {roles}
+            </Typography.Text>
+          </Flex>
+          <DownOutlined style={{ fontSize: 10 }} />
+        </Flex>
+      </Button>
+    </Dropdown>
   )
 }
