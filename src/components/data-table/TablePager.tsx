@@ -1,11 +1,13 @@
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from 'lucide-react'
+import { DoubleLeftOutlined, DoubleRightOutlined } from '@ant-design/icons'
+import { Button, Pagination } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { pagerItemRender } from './pager-items'
 
 /**
  * Dãy số trang `« ‹ 1 2 3 … 10 › »` theo §Chuẩn thành phần → Bảng dữ liệu.
  * Luôn hiện trang đầu và trang cuối; quanh trang hiện tại hiện tối đa hai trang mỗi bên.
+ * (Hàm thuần, giữ để tính dải trang ở nơi khác; phần vẽ dùng antd Pagination.)
  */
 export function pageWindow(page: number, pages: number, span = 2): (number | 'gap')[] {
   if (pages <= 1) return [1]
@@ -23,6 +25,7 @@ export function pageWindow(page: number, pages: number, span = 2): (number | 'ga
   return out
 }
 
+/** Thanh chuyển trang theo số trang (antd Pagination) kèm nút về trang đầu / trang cuối. */
 export function TablePager({
   page,
   pages,
@@ -43,59 +46,34 @@ export function TablePager({
       className={cn('flex items-center gap-1', className)}
     >
       <Button
-        variant="ghost"
-        size="icon-sm"
+        type="text"
+        size="small"
+        icon={<DoubleLeftOutlined aria-hidden />}
         aria-label={t('table.first', { defaultValue: 'Trang đầu' })}
         disabled={page <= 1}
         onClick={() => go(1)}
-      >
-        <ChevronsLeft aria-hidden />
-      </Button>
+      />
+      <Pagination
+        size="small"
+        current={page}
+        pageSize={1}
+        total={Math.max(1, pages)}
+        showSizeChanger={false}
+        onChange={go}
+        itemRender={pagerItemRender({
+          prev: t('table.prev'),
+          next: t('table.next'),
+          current: page,
+        })}
+      />
       <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t('table.prev')}
-        disabled={page <= 1}
-        onClick={() => go(page - 1)}
-      >
-        <ChevronLeft aria-hidden />
-      </Button>
-      {pageWindow(page, pages).map((n, i) =>
-        n === 'gap' ? (
-          <span key={`gap-${i}`} aria-hidden className="text-muted-foreground px-1 text-[13px]">
-            …
-          </span>
-        ) : (
-          <Button
-            key={n}
-            variant={n === page ? 'default' : 'ghost'}
-            size="icon-sm"
-            aria-current={n === page ? 'page' : undefined}
-            className="tabular-nums"
-            onClick={() => go(n)}
-          >
-            {n}
-          </Button>
-        ),
-      )}
-      <Button
-        variant="ghost"
-        size="icon-sm"
-        aria-label={t('table.next')}
-        disabled={page >= pages}
-        onClick={() => go(page + 1)}
-      >
-        <ChevronRight aria-hidden />
-      </Button>
-      <Button
-        variant="ghost"
-        size="icon-sm"
+        type="text"
+        size="small"
+        icon={<DoubleRightOutlined aria-hidden />}
         aria-label={t('table.last', { defaultValue: 'Trang cuối' })}
         disabled={page >= pages}
         onClick={() => go(pages)}
-      >
-        <ChevronsRight aria-hidden />
-      </Button>
+      />
     </nav>
   )
 }

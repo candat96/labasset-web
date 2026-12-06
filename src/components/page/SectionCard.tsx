@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react'
+import { Card, theme } from 'antd'
 import { cn } from '@/lib/utils'
 
 /**
- * Khối nội dung chuẩn của trang: card bo 12, tiêu đề 16/24 semibold + mô tả,
- * `actions` góc phải, `footer` tuỳ chọn. Dùng cho mọi màn chi tiết/tổng quan.
+ * Khối nội dung chuẩn của trang = antd Card: tiêu đề (+ mô tả) ở phần head, `actions` ở `extra`,
+ * `footer` tuỳ chọn ngăn cách bằng viền trên. Thân thẻ padding 24 (`flush` = sát mép cho bảng/danh sách);
+ * `bodyClassName` gộp vào thân nên `pt-0`, `space-y-4`… ở chỗ gọi vẫn có tác dụng.
  */
 export function SectionCard({
   title,
@@ -25,31 +27,39 @@ export function SectionCard({
   /** Nội dung sát mép (bảng/danh sách) — bỏ padding thân. */
   flush?: boolean
 }) {
+  const { token } = theme.useToken()
+  const hasHead = !!(title || actions)
   return (
-    <section
-      className={cn('bg-card shadow-card flex flex-col rounded-md transition-shadow', className)}
-    >
-      {(title || actions) && (
-        <header className="flex items-start justify-between gap-3 px-5 pt-4 pb-3">
-          <div className="min-w-0">
-            {title && <h2 className="text-[16px] leading-6 font-semibold">{title}</h2>}
+    <Card
+      variant="outlined"
+      className={cn('ui-section-card', className)}
+      title={
+        hasHead ? (
+          <div className="min-w-0 py-3">
+            {title && <h2 className="m-0 text-[16px] leading-6 font-bold">{title}</h2>}
             {description && (
-              <p className="text-muted-foreground mt-0.5 text-[14px] leading-5">{description}</p>
+              <p
+                className="m-0 mt-0.5 text-[14px] leading-5 font-normal whitespace-normal"
+                style={{ color: token.colorTextSecondary }}
+              >
+                {description}
+              </p>
             )}
           </div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
-        </header>
+        ) : undefined
+      }
+      extra={actions ? <div className="flex items-center gap-2">{actions}</div> : undefined}
+      styles={{ body: { padding: 0 }, title: { whiteSpace: 'normal' } }}
+    >
+      <div className={cn(!flush && 'p-6', bodyClassName)}>{children}</div>
+      {footer && (
+        <footer
+          className="px-6 py-3"
+          style={{ borderTop: `1px solid ${token.colorBorderSecondary}` }}
+        >
+          {footer}
+        </footer>
       )}
-      <div
-        className={cn(
-          flush ? 'px-0 pb-0' : 'px-5 pb-5',
-          !title && !actions && (flush ? 'pt-0' : 'pt-5'),
-          bodyClassName,
-        )}
-      >
-        {children}
-      </div>
-      {footer && <footer className="border-divider border-t px-5 py-3">{footer}</footer>}
-    </section>
+    </Card>
   )
 }

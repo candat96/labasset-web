@@ -1,15 +1,9 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
-import { MoreHorizontal } from 'lucide-react'
+import { Button, Dropdown } from 'antd'
+import { MoreOutlined } from '@ant-design/icons'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { NO_MOTION_IN_TEST } from '@/components/ui/dialog'
+import { LinkButton, actionMenuItems, antIcon } from './ActionMenu'
 
 export interface RowAction {
   key: string
@@ -25,11 +19,12 @@ export interface RowAction {
 }
 
 /**
- * Cột thao tác của một dòng bảng: `max` thao tác đầu hiện thành nút biểu tượng,
- * phần còn lại gom vào menu "…".
+ * Cột thao tác của một dòng bảng: `max` thao tác đầu hiện thành nút biểu tượng (Button antd dạng
+ * text), phần còn lại gom vào menu "…" (Dropdown antd).
  *
  * Bảng thường gắn `onRowClick` để mở chi tiết, nên mọi cú bấm ở đây phải chặn
- * nổi bọt — không chặn thì bấm "xoá" lại mở luôn trang chi tiết.
+ * nổi bọt — không chặn thì bấm "xoá" lại mở luôn trang chi tiết. (Menu antd vẽ qua portal nhưng sự
+ * kiện React vẫn nổi qua cây component nên khối bọc ngoài chặn được cả cú bấm trong menu.)
  */
 export function RowActions({
   items,
@@ -44,77 +39,47 @@ export function RowActions({
   const inline = list.slice(0, max)
   const more = list.slice(max)
   const stop = (event: { stopPropagation: () => void }) => event.stopPropagation()
+  const moreLabel = t('actions.moreMenu', { defaultValue: 'Thêm' })
 
   return (
     <div className="flex items-center justify-end gap-0.5" onClick={stop} data-testid="row-actions">
-      {inline.map((item) =>
-        item.to ? (
-          <Button
-            key={item.key}
-            asChild
-            size="icon"
-            variant="ghost"
-            className="size-8"
-            title={item.label}
-            aria-label={item.label}
-            disabled={item.disabled}
-          >
-            <Link to={item.to}>{item.icon}</Link>
-          </Button>
+      {inline.map((item) => {
+        const common = {
+          type: 'text' as const,
+          size: 'small' as const,
+          title: item.label,
+          'aria-label': item.label,
+          disabled: item.disabled,
+          danger: item.variant === 'destructive',
+          icon: antIcon(item.icon),
+        }
+        return item.to ? (
+          <LinkButton key={item.key} to={item.to} {...common} />
         ) : (
-          <Button
-            key={item.key}
-            size="icon"
-            variant="ghost"
-            className={item.variant === 'destructive' ? 'text-destructive size-8' : 'size-8'}
-            title={item.label}
-            aria-label={item.label}
-            disabled={item.disabled}
-            onClick={item.onClick}
-          >
-            {item.icon}
-          </Button>
-        ),
-      )}
+          <Button key={item.key} {...common} onClick={item.onClick} />
+        )
+      })}
       {more.length > 0 && (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              size="icon"
-              variant="ghost"
-              className="size-8"
-              title={t('actions.moreMenu', { defaultValue: 'Thêm' })}
-              aria-label={t('actions.moreMenu', { defaultValue: 'Thêm' })}
-            >
-              <MoreHorizontal aria-hidden />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="min-w-44">
-            {more.map((item) => (
-              <div key={item.key}>
-                {item.separator && <DropdownMenuSeparator />}
-                <DropdownMenuItem
-                  variant={item.variant === 'destructive' ? 'destructive' : 'default'}
-                  disabled={item.disabled}
-                  onSelect={item.onClick}
-                  asChild={!!item.to}
-                >
-                  {item.to ? (
-                    <Link to={item.to}>
-                      {item.icon}
-                      {item.label}
-                    </Link>
-                  ) : (
-                    <>
-                      {item.icon}
-                      {item.label}
-                    </>
-                  )}
-                </DropdownMenuItem>
-              </div>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <Dropdown
+          {...NO_MOTION_IN_TEST}
+          trigger={['click']}
+          placement="bottomRight"
+          menu={{
+            items: actionMenuItems(more),
+            onClick: ({ key, domEvent }) => {
+              domEvent.stopPropagation()
+              more.find((item) => item.key === key)?.onClick?.()
+            },
+          }}
+        >
+          <Button
+            type="text"
+            size="small"
+            title={moreLabel}
+            aria-label={moreLabel}
+            icon={<MoreOutlined aria-hidden />}
+          />
+        </Dropdown>
       )}
     </div>
   )

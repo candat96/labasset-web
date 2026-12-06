@@ -104,7 +104,7 @@ it('cảnh báo đỏ khi số lưu hành đã hết hiệu lực', async () => 
   const alert = await screen.findByRole('alert')
   expect(alert).toHaveTextContent('Đã hết hiệu lực')
   expect(alert).toHaveAttribute('data-tone', 'danger')
-  expect(alert).toHaveClass('text-destructive')
+  expect(alert).toHaveClass('ant-alert-error')
 })
 
 it('thêm rồi xoá vật tư thay thế', async () => {

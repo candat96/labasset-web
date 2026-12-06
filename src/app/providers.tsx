@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { App as AntApp, ConfigProvider } from 'antd'
+import { StyleProvider } from '@ant-design/cssinjs'
 import viVN from 'antd/locale/vi_VN'
 import dayjs from 'dayjs'
 import 'dayjs/locale/vi'
@@ -36,18 +37,22 @@ function ToastBinder() {
 /** ConfigProvider + App của Ant Design với theme dùng chung clinic-web. */
 export function AntdProvider({ children }: { children: ReactNode }) {
   return (
-    <ConfigProvider
-      locale={viVN}
-      theme={theme}
-      // Danh sách thả xuống rộng theo nội dung (tối thiểu bằng ô) — không cắt chữ
-      popupMatchSelectWidth={false}
-      pagination={{ showSizeChanger: true }}
-    >
-      <AntApp message={{ maxCount: 3, top: 72 }}>
-        <ToastBinder />
-        {children}
-      </AntApp>
-    </ConfigProvider>
+    // `layer`: style antd vào @layer antd (thứ tự khai ở đầu index.css) để Tailwind đè được.
+    // Test (jsdom) không hiểu @layer → mất cả quy tắc ẩn popup đã đóng, nên tắt khi test.
+    <StyleProvider layer={import.meta.env.MODE !== 'test'}>
+      <ConfigProvider
+        locale={viVN}
+        theme={theme}
+        // Danh sách thả xuống rộng theo nội dung (tối thiểu bằng ô) — không cắt chữ
+        popupMatchSelectWidth={false}
+        pagination={{ showSizeChanger: true }}
+      >
+        <AntApp message={{ maxCount: 3, top: 72 }}>
+          <ToastBinder />
+          {children}
+        </AntApp>
+      </ConfigProvider>
+    </StyleProvider>
   )
 }
 

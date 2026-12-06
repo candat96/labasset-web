@@ -1,8 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/lib/toast'
-import { Download, Loader2, Upload } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Button } from 'antd'
+import { DownloadOutlined, UploadOutlined } from '@ant-design/icons'
 import {
   Dialog,
   DialogContent,
@@ -11,8 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { ImportResultPanel } from '@/components/import-result-panel'
 import { messageFor } from '@/api/errors'
 import { importedCount, type ImportResultData } from '@/api/import-result'
@@ -125,27 +123,32 @@ export function ExcelImportDialog({
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
-          <Button
-            variant="outline"
-            onClick={async () => {
-              try {
-                await onDownloadTemplate()
-              } catch (e) {
-                toast.error(messageFor(e))
-              }
-            }}
-          >
-            <Download aria-hidden /> {templateLabel}
-          </Button>
+        <div className="flex flex-col gap-4">
+          <div>
+            <Button
+              icon={<DownloadOutlined aria-hidden />}
+              onClick={async () => {
+                try {
+                  await onDownloadTemplate()
+                } catch (e) {
+                  toast.error(messageFor(e))
+                }
+              }}
+            >
+              {templateLabel}
+            </Button>
+          </div>
           {notice}
-          <div className="space-y-2">
-            <Label htmlFor="excel-import-file">{fileLabel}</Label>
-            <Input
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="excel-import-file" className="text-sm font-semibold">
+              {fileLabel}
+            </label>
+            <input
               id="excel-import-file"
               type="file"
               accept=".xlsx"
               aria-describedby="excel-import-file-error"
+              className="border-input bg-card hover:border-primary file:bg-muted file:text-foreground w-full cursor-pointer rounded-md border px-2 py-1.5 text-sm transition-colors file:mr-3 file:cursor-pointer file:rounded file:border-0 file:px-3 file:py-1 file:text-sm file:font-semibold"
               onChange={(e) => pick(e.target.files?.[0] ?? null)}
             />
             {fileError && (
@@ -157,11 +160,21 @@ export function ExcelImportDialog({
           {result && <ImportResultPanel result={result} />}
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button
+            onClick={() => {
+              reset()
+              onOpenChange(false)
+            }}
+          >
             {tc('actions.close')}
           </Button>
-          <Button onClick={() => void submit()} disabled={!file || pending}>
-            {pending ? <Loader2 className="animate-spin" aria-hidden /> : <Upload aria-hidden />}
+          <Button
+            type="primary"
+            icon={<UploadOutlined aria-hidden />}
+            loading={pending}
+            disabled={!file}
+            onClick={() => void submit()}
+          >
             {pending && importingLabel ? importingLabel : submitLabel}
           </Button>
         </DialogFooter>

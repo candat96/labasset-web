@@ -1,31 +1,33 @@
-"use client"
+import * as React from 'react'
+import { Checkbox as AntCheckbox, type CheckboxProps as AntCheckboxProps } from 'antd'
 
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { CheckIcon } from "lucide-react"
-import { Checkbox as CheckboxPrimitive } from "radix-ui"
+type CheckedState = boolean | 'indeterminate'
 
-function Checkbox({
-  className,
-  ...props
-}: React.ComponentProps<typeof CheckboxPrimitive.Root>) {
+type CheckboxProps = Omit<
+  AntCheckboxProps,
+  'checked' | 'defaultChecked' | 'onChange' | 'indeterminate' | 'value'
+> & {
+  /** `"indeterminate"` = chọn một phần (giữ API Radix cũ). */
+  checked?: CheckedState
+  defaultChecked?: CheckedState
+  onCheckedChange?: (checked: boolean) => void
+  value?: string
+  ref?: React.Ref<React.ComponentRef<typeof AntCheckbox>>
+}
+
+/** Ô chọn = antd Checkbox, giữ API `checked` / `onCheckedChange` của Radix. */
+function Checkbox({ checked, defaultChecked, onCheckedChange, ...props }: CheckboxProps) {
   return (
-    <CheckboxPrimitive.Root
+    <AntCheckbox
       data-slot="checkbox"
-      className={cn(
-        "peer size-4 shrink-0 rounded-[4px] border border-input shadow-xs transition-shadow outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground dark:bg-input/30 dark:aria-invalid:ring-destructive/40 dark:data-[state=checked]:bg-primary",
-        className
-      )}
+      checked={checked === undefined ? undefined : checked === true}
+      defaultChecked={defaultChecked === undefined ? undefined : defaultChecked === true}
+      indeterminate={checked === 'indeterminate'}
+      onChange={(e) => onCheckedChange?.(e.target.checked)}
       {...props}
-    >
-      <CheckboxPrimitive.Indicator
-        data-slot="checkbox-indicator"
-        className="grid place-content-center text-current transition-none"
-      >
-        <CheckIcon className="size-3.5" />
-      </CheckboxPrimitive.Indicator>
-    </CheckboxPrimitive.Root>
+    />
   )
 }
 
 export { Checkbox }
+export type { CheckedState }

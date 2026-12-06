@@ -23,7 +23,11 @@ export async function login(page: Page) {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 15_000 })
 }
 
-/** Mở AsyncSelect/Select theo nhãn (khớp chính xác) và chọn option khớp (mặc định đầu tiên). */
+/**
+ * Mở ô chọn antd (Select/AsyncSelect/MultiSelect) theo nhãn (khớp chính xác) và chọn dòng khớp
+ * (mặc định dòng đầu tiên). Dòng antd là `.ant-select-item-option` trong popup đang mở; danh
+ * sách dài bật cuộn ảo nên không phải dòng nào cũng có `role=option` — tìm theo lớp + chữ.
+ */
 export async function pickOption(
   page: Page,
   label: string,
@@ -31,6 +35,8 @@ export async function pickOption(
   { last = false }: { last?: boolean } = {},
 ) {
   await page.getByRole('combobox', { name: label, exact: true }).click()
-  const matches = page.getByRole('option', { name: option ?? /./ })
+  const popup = page.locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden)').last()
+  const rows = popup.locator('.ant-select-item-option')
+  const matches = option ? rows.filter({ hasText: option }) : rows
   await (last ? matches.last() : matches.first()).click()
 }

@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'react-router'
+import { Card, Tabs, theme } from 'antd'
 import { PageHeader } from '@/components/page/PageHeader'
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs'
-import { cn } from '@/lib/utils'
 
 /**
  * Bố cục màn chi tiết: PageHeader (eyebrow = loại đối tượng, title = tên, badge, meta,
- * actions) + cột phải "information" (card dính khi cuộn) + tabs underline bên trái.
+ * actions) + cột phải "information" (antd Card dính khi cuộn) + antd Tabs bên trái
+ * (tab đang mở lưu ở `?tab=`).
  */
 export function DetailLayout({
   code,
@@ -32,6 +32,7 @@ export function DetailLayout({
   /** Giá trị `?tab=` cũ → tab mới (giữ link/bookmark khi gộp tab). */
   aliases?: Record<string, string>
 }) {
+  const { token } = theme.useToken()
   const [params, setParams] = useSearchParams()
   const requested = params.get('tab') ?? ''
   const resolved = aliases?.[requested] ?? requested
@@ -51,51 +52,42 @@ export function DetailLayout({
         data-detail-grid
       >
         <Tabs
-          value={current}
           className="min-w-0"
-          onValueChange={(tab) =>
+          data-slot="detail-tabs"
+          activeKey={current}
+          onChange={(tab) =>
             setParams((prev) => {
               const next = new URLSearchParams(prev)
               next.set('tab', tab)
               return next
             })
           }
-        >
-          <TabsList
-            className="bg-surface-2 mb-4 flex h-auto w-full flex-wrap justify-start gap-1 rounded-md p-1"
-            data-slot="detail-tabs"
-          >
-            {tabs.map((t) => (
-              <TabsTrigger
-                key={t.value}
-                value={t.value}
-                className="h-8 flex-none gap-1.5 rounded-md px-3 text-[13px] font-medium after:hidden data-[state=active]:bg-card data-[state=active]:text-foreground data-[state=active]:shadow-[0_1px_2px_rgb(16_24_40/0.08),0_0_0_1px_rgb(16_24_40/0.06)]"
-              >
+          items={tabs.map((t) => ({
+            key: t.value,
+            label: (
+              <span className="inline-flex items-center gap-1.5">
                 {t.label}
                 {typeof t.count === 'number' && (
                   <span
-                    className={cn(
-                      'rounded-full px-1.5 text-[12px] leading-4 font-semibold tabular-nums',
-                      'bg-muted text-muted-foreground',
-                    )}
+                    className="rounded-full px-1.5 text-[12px] leading-4 font-semibold tabular-nums"
+                    style={{ background: token.colorFillSecondary, color: 'inherit' }}
                   >
                     {t.count}
                   </span>
                 )}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {/* Các thẻ trong một tab cách nhau rõ: 4 đơn vị làm chúng dính vào nhau
-              khi thẻ nào cũng có viền trắng (bảng lỗi 2026-10-07, mục #17). */}
-          {tabs.map((t) => (
-            <TabsContent key={t.value} value={t.value} className="space-y-5">
-              {t.content}
-            </TabsContent>
-          ))}
-        </Tabs>
-        <aside className="bg-card shadow-card rounded-md p-5 lg:sticky lg:top-[72px] lg:self-start">
-          {information}
-        </aside>
+              </span>
+            ),
+            // Các thẻ trong một tab cách nhau rõ (bảng lỗi 2026-10-07, mục #17).
+            children: <div className="space-y-5">{t.content}</div>,
+          }))}
+        />
+        <Card
+          variant="outlined"
+          className="lg:sticky lg:top-[80px] lg:self-start"
+          styles={{ body: { padding: 20 } }}
+        >
+          <aside>{information}</aside>
+        </Card>
       </div>
       <style>{`@media (max-width: 1023px){[data-detail-grid]{grid-template-columns:minmax(0,1fr)!important}}`}</style>
     </>

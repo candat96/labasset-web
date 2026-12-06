@@ -1,53 +1,106 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { Tooltip as TooltipPrimitive } from "radix-ui"
+import * as React from 'react'
+import { Tooltip as AntTooltip, type TooltipProps as AntTooltipProps } from 'antd'
 
+type Side = 'top' | 'right' | 'bottom' | 'left'
+type Align = 'start' | 'center' | 'end'
+
+/** Giữ chỗ cho API Radix cũ: antd Tooltip không cần Provider. */
 function TooltipProvider({
-  delayDuration = 0,
+  children,
+}: {
+  children?: React.ReactNode
+  delayDuration?: number
+  skipDelayDuration?: number
+  disableHoverableContent?: boolean
+}) {
+  return <>{children}</>
+}
+
+type TooltipTriggerProps = React.ComponentProps<'button'> & { asChild?: boolean }
+
+function triggerElement({
+  asChild = false,
+  children,
   ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Provider>) {
+}: TooltipTriggerProps): React.ReactElement {
+  if (asChild && React.isValidElement<Record<string, unknown>>(children)) {
+    return Object.keys(props).length ? React.cloneElement(children, props) : children
+  }
   return (
-    <TooltipPrimitive.Provider
-      data-slot="tooltip-provider"
-      delayDuration={delayDuration}
-      {...props}
-    />
+    <button type="button" data-slot="tooltip-trigger" {...props}>
+      {children}
+    </button>
   )
 }
 
+/** Phần tử kích hoạt: `asChild` dùng chính phần tử con, không thì là một <button>. */
+function TooltipTrigger(props: TooltipTriggerProps) {
+  return triggerElement(props)
+}
+
+type TooltipContentProps = {
+  children?: React.ReactNode
+  className?: string
+  side?: Side
+  align?: Align
+  sideOffset?: number
+  hidden?: boolean
+}
+
+/** Nội dung bong bóng (chỉ mang dữ liệu; `Tooltip` đọc rồi đưa cho antd Tooltip). */
+function TooltipContent(_props: TooltipContentProps) {
+  return null
+}
+
+function placementOf(side: Side = 'top', align: Align = 'center'): AntTooltipProps['placement'] {
+  if (align === 'center') return side
+  const horizontal = side === 'top' || side === 'bottom'
+  if (horizontal) return `${side}${align === 'start' ? 'Left' : 'Right'}`
+  return `${side}${align === 'start' ? 'Top' : 'Bottom'}`
+}
+
+/**
+ * Tooltip = antd Tooltip, giữ cách viết Radix:
+ * `<Tooltip><TooltipTrigger asChild>…</TooltipTrigger><TooltipContent side>…</TooltipContent></Tooltip>`.
+ * Tooltip quét con để lấy phần tử kích hoạt và nội dung.
+ */
 function Tooltip({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Root>) {
-  return <TooltipPrimitive.Root data-slot="tooltip" {...props} />
-}
-
-function TooltipTrigger({
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Trigger>) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...props} />
-}
-
-function TooltipContent({
-  className,
-  sideOffset = 0,
   children,
-  ...props
-}: React.ComponentProps<typeof TooltipPrimitive.Content>) {
+  open,
+  defaultOpen,
+  onOpenChange,
+  delayDuration,
+}: {
+  children?: React.ReactNode
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  delayDuration?: number
+}) {
+  let trigger: React.ReactElement | null = null
+  let content: TooltipContentProps | null = null
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement(child)) return
+    if (child.type === TooltipTrigger) {
+      trigger = triggerElement(child.props as TooltipTriggerProps)
+    } else if (child.type === TooltipContent) {
+      content = child.props as TooltipContentProps
+    }
+  })
+  const c = content as TooltipContentProps | null
+  if (!trigger) return null
   return (
-    <TooltipPrimitive.Portal>
-      <TooltipPrimitive.Content
-        data-slot="tooltip-content"
-        sideOffset={sideOffset}
-        className={cn(
-          "z-50 w-fit origin-(--radix-tooltip-content-transform-origin) animate-in rounded-md bg-foreground px-3 py-1.5 text-xs text-balance text-background fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        <TooltipPrimitive.Arrow className="z-50 size-2.5 translate-y-[calc(-50%_-_2px)] rotate-45 rounded-[2px] bg-foreground fill-foreground" />
-      </TooltipPrimitive.Content>
-    </TooltipPrimitive.Portal>
+    <AntTooltip
+      title={c?.hidden ? undefined : c?.children}
+      placement={placementOf(c?.side, c?.align)}
+      classNames={c?.className ? { body: c.className } : undefined}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      mouseEnterDelay={delayDuration !== undefined ? delayDuration / 1000 : undefined}
+    >
+      {trigger}
+    </AntTooltip>
   )
 }
 

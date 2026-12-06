@@ -1,21 +1,19 @@
-import type { ReactNode } from 'react'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
 import type { FieldValues, UseFormReturn } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
-import { ArrowLeft, Loader2 } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog'
+import { Button, Modal } from 'antd'
+import { ArrowLeftOutlined } from '@ant-design/icons'
 import { Form } from '@/components/ui/form'
+import { NO_MOTION_IN_TEST, focusFirstField } from '@/components/ui/dialog'
 import { FormRootError } from './FormRootError'
 import { cn } from '@/lib/utils'
 
-/** Dialog chứa form react-hook-form; dùng cho form ≤ 8 field. */
+const WIDTH = { md: 720, lg: 1024, xl: 1280 } as const
+
+/**
+ * Modal antd chứa form react-hook-form; dùng cho form ≤ 8 field.
+ * Cả khung Modal được bọc trong <form> (modalRender) nên nút "Lưu" ở chân Modal là nút submit thật.
+ */
 export function FormDialog<T extends FieldValues, O extends FieldValues = T>({
   open,
   onOpenChange,
@@ -36,79 +34,90 @@ export function FormDialog<T extends FieldValues, O extends FieldValues = T>({
   onSubmit: (values: O) => void | Promise<unknown>
   submitting?: boolean
   submitLabel?: string
-  /** md: 2 cột khi ≥ 4 trường (max 42rem); lg: 2–3 cột (max 64rem); xl: gần full (max 80rem). */
+  /** md: 2 cột khi ≥ 4 trường (720px); lg: 2–3 cột (1024px); xl: gần full (1280px). */
   width?: 'md' | 'lg' | 'xl'
   children: ReactNode
 }) {
   const { t } = useTranslation()
+  const close = () => onOpenChange(false)
+  const titleId = useId()
+  const formRef = useRef<HTMLFormElement>(null)
+  // Mở xong thì con trỏ vào trường đầu tiên
+  useEffect(() => {
+    if (!open) return
+    const timer = window.setTimeout(() => focusFirstField(formRef.current), 30)
+    return () => window.clearTimeout(timer)
+  }, [open])
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        className={cn(
-          'max-h-[92vh] gap-0 p-0',
-          width === 'xl' && 'sm:max-w-[min(80rem,calc(100vw-3rem))]',
-          width === 'lg' && 'sm:max-w-[min(64rem,calc(100vw-3rem))]',
-          width === 'md' && 'sm:max-w-2xl',
-        )}
-      >
-        {/* Tiêu đề popup: 18px/600 và luôn kèm nút quay lại bên trái, giống nhau
-            ở mọi popup cùng loại (bảng lỗi 2026-10-07, mục #26). */}
-        <DialogHeader className="border-divider border-b px-6 py-4">
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="-ml-2 size-8 shrink-0"
-              aria-label="Quay lại"
-              data-testid="dialog-back"
-              onClick={() => onOpenChange(false)}
-            >
-              <ArrowLeft aria-hidden />
-            </Button>
-            <DialogTitle className="text-[18px] leading-7 font-semibold">{title}</DialogTitle>
-          </div>
-          {description ? (
-            <DialogDescription>{description}</DialogDescription>
-          ) : (
-            <DialogDescription className="sr-only">{title}</DialogDescription>
-          )}
-        </DialogHeader>
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit((v) => void onSubmit(v))}
-            noValidate
-            className="flex min-h-0 flex-col"
-          >
-            <div
-              className={cn(
-                'max-h-[calc(92vh-140px)] overflow-y-auto px-6 py-5',
-                // Lưới: textarea/khối con luôn chiếm cả hàng.
-                'grid gap-x-5 gap-y-4 [&>[data-slot=form-item]:has(textarea)]:col-span-full [&>[data-slot=form-item]:has([data-slot=table])]:col-span-full',
-                width === 'md' && '[&:has(>:nth-child(4))]:sm:grid-cols-2',
-                width === 'lg' && 'sm:grid-cols-2 xl:grid-cols-3',
-                width === 'xl' && 'sm:grid-cols-2 xl:grid-cols-4',
-              )}
-            >
-              {children}
-              {form.formState.errors.root && (
-                <div className="sm:col-span-full">
-                  <FormRootError form={form as unknown as UseFormReturn<T>} />
-                </div>
-              )}
+    <Form {...form}>
+      <Modal
+        {...NO_MOTION_IN_TEST}
+        open={open}
+        onCancel={close}
+        width={WIDTH[width]}
+        destroyOnHidden
+        maskClosable={!submitting}
+        title={
+          // Tiêu đề popup luôn kèm nút quay lại bên trái, giống nhau ở mọi popup cùng loại
+          // (bảng lỗi 2026-10-07, mục #26).
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-center gap-1">
+              <Button
+                type="text"
+                size="small"
+                icon={<ArrowLeftOutlined aria-hidden />}
+                aria-label="Quay lại"
+                data-testid="dialog-back"
+                className="-ml-1.5"
+                onClick={close}
+              />
+              <h2
+                id={titleId}
+                className="m-0 text-base leading-snug font-semibold"
+                // Tên hộp thoại chỉ là tiêu đề (antd trỏ aria-labelledby vào cả khối có nút + mô tả)
+                ref={(el) => {
+                  el?.closest('[role="dialog"]')?.setAttribute('aria-labelledby', titleId)
+                }}
+              >
+                {title}
+              </h2>
             </div>
-            <DialogFooter className="border-divider bg-surface-2/60 border-t px-6 py-3">
-              <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                {t('actions.cancel')}
-              </Button>
-              <Button type="submit" disabled={submitting}>
-                {submitting && <Loader2 className="animate-spin" aria-hidden />}
-                {submitLabel ?? t('actions.save')}
-              </Button>
-            </DialogFooter>
+            {description && (
+              <p className="text-muted-foreground m-0 text-sm font-normal">{description}</p>
+            )}
+          </div>
+        }
+        modalRender={(node) => (
+          <form ref={formRef} onSubmit={form.handleSubmit((v) => void onSubmit(v))} noValidate>
+            {node}
           </form>
-        </Form>
-      </DialogContent>
-    </Dialog>
+        )}
+        footer={
+          <div className="lab-modal-footer flex flex-wrap items-center justify-end gap-2">
+            <Button onClick={close}>{t('actions.cancel')}</Button>
+            <Button type="primary" htmlType="submit" loading={submitting}>
+              {submitLabel ?? t('actions.save')}
+            </Button>
+          </div>
+        }
+      >
+        <div
+          className={cn(
+            // Lưới: textarea/khối con luôn chiếm cả hàng.
+            'grid gap-x-5 gap-y-4 [&>[data-slot=form-item]:has(textarea)]:col-span-full [&>[data-slot=form-item]:has([data-slot=table])]:col-span-full',
+            width === 'md' && '[&:has(>:nth-child(4))]:sm:grid-cols-2',
+            width === 'lg' && 'sm:grid-cols-2 xl:grid-cols-3',
+            width === 'xl' && 'sm:grid-cols-2 xl:grid-cols-4',
+          )}
+        >
+          {children}
+          {form.formState.errors.root && (
+            <div className="sm:col-span-full">
+              <FormRootError form={form as unknown as UseFormReturn<T>} />
+            </div>
+          )}
+        </div>
+      </Modal>
+    </Form>
   )
 }

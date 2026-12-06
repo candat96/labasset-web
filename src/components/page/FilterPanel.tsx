@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { CloseOutlined, FilterOutlined, MenuFoldOutlined } from '@ant-design/icons'
+import { Button } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /** Mặc định mở khi màn ≥ 1600 (§UX quyết định 4). */
@@ -67,32 +66,30 @@ export function FilterPanel({
         <aside
           data-testid="filter-panel"
           aria-label={t('filters', { defaultValue: 'Bộ lọc' })}
-          className="bg-card shadow-card sticky top-[84px] hidden max-h-[calc(100dvh-100px)] w-60 shrink-0 flex-col rounded-md lg:flex"
+          className="surface sticky top-[84px] hidden max-h-[calc(100dvh-100px)] w-60 shrink-0 flex-col p-0! lg:flex"
         >
-          <header className="border-divider flex items-center justify-between border-b px-4 py-2.5">
-            <h2 className="text-[14px] font-semibold">
+          <header className="flex items-center justify-between border-b border-(--c-border) px-4 py-2.5">
+            <h2 className="m-0 text-[14px] font-bold">
               {t('filters', { defaultValue: 'Bộ lọc' })}
             </h2>
             <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
+              type="text"
+              size="small"
+              icon={<MenuFoldOutlined aria-hidden />}
               aria-label={t('collapseFilters', { defaultValue: 'Thu bộ lọc' })}
               onClick={() => setOpen(false)}
-            >
-              <PanelLeftClose aria-hidden />
-            </Button>
+            />
           </header>
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-3">{fields}</div>
           {(onReset || onApply) && (
-            <footer className="border-divider flex gap-2 border-t px-4 py-3">
+            <footer className="flex gap-2 border-t border-(--c-border) px-4 py-3">
               {onReset && (
-                <Button type="button" variant="outline" className="flex-1" onClick={onReset}>
+                <Button className="flex-1" onClick={onReset}>
                   {t('resetFilters', { defaultValue: 'Cài đặt lại' })}
                 </Button>
               )}
               {onApply && (
-                <Button type="button" className="flex-1" onClick={onApply}>
+                <Button type="primary" className="flex-1" onClick={onApply}>
                   {t('applyFilters', { defaultValue: 'Áp dụng' })}
                 </Button>
               )}
@@ -102,19 +99,16 @@ export function FilterPanel({
       )}
 
       <div className="min-w-0 flex-1 space-y-2">
-        <div className="bg-card shadow-card flex flex-wrap items-center gap-2 rounded-md px-4 py-3">
+        <div className="surface flex flex-wrap items-center gap-2 px-4! py-3!">
           {!open && (
             <Button
-              type="button"
-              variant="outline"
-              size="sm"
               data-testid="filter-panel-open"
+              icon={<FilterOutlined aria-hidden />}
               onClick={() => setOpen(true)}
             >
-              <PanelLeftOpen aria-hidden />
               {t('filters', { defaultValue: 'Bộ lọc' })}
               {chips.length > 0 && (
-                <span className="bg-primary text-primary-foreground ml-1 rounded-full px-1.5 text-[12px] tabular-nums">
+                <span className="ml-0.5 rounded-full bg-(--c-brand) px-1.5 text-[12px] leading-[18px] text-(--c-card) tabular-nums">
                   {chips.length}
                 </span>
               )}
@@ -130,23 +124,23 @@ export function FilterPanel({
          */}
         {chips.length > 0 && (
           <div
-            className="bg-card shadow-card flex flex-wrap items-center gap-1.5 rounded-md px-4 py-2.5"
+            className="surface flex flex-wrap items-center gap-1.5 px-4! py-2.5!"
             data-testid="filter-panel-active-chips"
           >
             {chips.map((filter) => (
-              <Badge key={filter.key} variant="outline" asChild>
-                <button
-                  type="button"
-                  aria-label={`Bỏ lọc: ${filter.label}`}
-                  onClick={filter.onRemove}
-                >
-                  {filter.label}
-                  <X className="size-3" aria-hidden />
-                </button>
-              </Badge>
+              <button
+                key={filter.key}
+                type="button"
+                className="filter-chip"
+                aria-label={`Bỏ lọc: ${filter.label}`}
+                onClick={filter.onRemove}
+              >
+                {filter.label}
+                <CloseOutlined style={{ fontSize: 11 }} aria-hidden />
+              </button>
             ))}
             {onReset && (
-              <Button type="button" variant="ghost" size="sm" onClick={onReset}>
+              <Button type="link" size="small" onClick={onReset}>
                 {t('clearFilters')}
               </Button>
             )}
@@ -159,7 +153,7 @@ export function FilterPanel({
   )
 }
 
-/** Một trường lọc trong panel: nhãn trên ô, ô nhập cao 44 theo §Chuẩn thành phần. */
+/** Một trường lọc trong panel: nhãn trên ô, ô antd rộng hết panel. */
 export function FilterPanelField({
   label,
   children,
@@ -170,11 +164,9 @@ export function FilterPanelField({
   className?: string
 }) {
   return (
-    <div className={cn('min-w-0 space-y-2', className)} data-filter-label={label}>
-      <span className="text-foreground block text-[14px] leading-5">{label}</span>
-      <div className="[&_[data-slot=select-trigger]]:w-full [&_button[data-slot=popover-trigger]]:w-full">
-        {children}
-      </div>
+    <div className={cn('filter-field min-w-0 space-y-2', className)} data-filter-label={label}>
+      <span className="ui-form-label block">{label}</span>
+      <div>{children}</div>
     </div>
   )
 }

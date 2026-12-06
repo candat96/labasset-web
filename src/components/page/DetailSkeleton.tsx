@@ -1,5 +1,5 @@
+import { Card, Skeleton as AntSkeleton } from 'antd'
 import { Skeleton } from '@/components/ui/skeleton'
-import { cn } from '@/lib/utils'
 
 /** Hàng nhãn/giá trị giả cho DataList. */
 function FieldRows({ rows }: { rows: number }) {
@@ -15,7 +15,7 @@ function FieldRows({ rows }: { rows: number }) {
   )
 }
 
-/** Khung card giả: tiêu đề + thân. */
+/** Khung card giả (antd Card + Skeleton): tiêu đề + thân. */
 export function CardSkeleton({
   rows = 4,
   className,
@@ -27,8 +27,8 @@ export function CardSkeleton({
   table?: boolean
 }) {
   return (
-    <div className={cn('bg-card shadow-card rounded-md p-5', className)} aria-hidden>
-      <Skeleton className="mb-4 h-4 w-36" />
+    <Card variant="outlined" className={className} styles={{ body: { padding: 20 } }} aria-hidden>
+      <AntSkeleton.Input active size="small" className="mb-4" style={{ width: 144, height: 16 }} />
       {table ? (
         <div className="space-y-3">
           {Array.from({ length: rows }).map((_, i) => (
@@ -38,7 +38,7 @@ export function CardSkeleton({
       ) : (
         <FieldRows rows={rows} />
       )}
-    </div>
+    </Card>
   )
 }
 
@@ -60,8 +60,8 @@ export function DetailSkeleton({ label = 'Đang tải…' }: { label?: string })
           </div>
         </div>
         <div className="flex gap-2">
-          <Skeleton className="h-9 w-20" />
-          <Skeleton className="h-9 w-24" />
+          <AntSkeleton.Button active style={{ width: 80 }} />
+          <AntSkeleton.Button active style={{ width: 96 }} />
         </div>
       </div>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -85,11 +85,17 @@ export function PageSkeleton({ label = 'Đang tải…', kpis = 4 }: { label?: s
     <div role="status" aria-label={label}>
       <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {Array.from({ length: kpis }).map((_, i) => (
-          <div key={i} className="bg-card shadow-card rounded-md p-4 pl-5" aria-hidden>
-            <Skeleton className="size-10 rounded-md" />
+          <Card
+            key={i}
+            size="small"
+            variant="outlined"
+            styles={{ body: { padding: '16px 16px 16px 20px' } }}
+            aria-hidden
+          >
+            <AntSkeleton.Avatar active shape="square" size={40} />
             <Skeleton className="mt-3 h-7 w-16" />
             <Skeleton className="mt-2 h-3.5 w-28" />
-          </div>
+          </Card>
         ))}
       </div>
       <div className="grid gap-5 lg:grid-cols-2">

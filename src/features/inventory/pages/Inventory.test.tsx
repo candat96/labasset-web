@@ -360,7 +360,8 @@ it('creates a transfer with multiple validated lot lines', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Tạo chuyển kho' }))
   await screen.findByTestId('form-drawer')
   // Drawer tự focus trường đầu sau khi mở — chờ focus ổn định rồi mới thao tác.
-  await waitFor(() => expect(screen.getByLabelText('Số lượng')).toHaveFocus())
+  // (Trường đầu giờ là ô chọn "Kho nguồn" — ô input của antd Select.)
+  await waitFor(() => expect(screen.getByLabelText('Kho nguồn')).toHaveFocus())
   await userEvent.type(screen.getByLabelText('Kho nguồn'), 'nguồn')
   await userEvent.click(await screen.findByRole('option', { name: /Kho nguồn/ }))
   await userEvent.type(screen.getByLabelText('Kho đích'), 'đích')
@@ -523,7 +524,7 @@ it('cột hãng ẩn mặc định, bật được qua nút Cột', async () => 
   await screen.findByRole('link', { name: 'HC-01' })
   expect(screen.queryByRole('columnheader', { name: 'Hãng sản xuất' })).not.toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Cột' }))
-  await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Hãng sản xuất' }))
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Hãng sản xuất' }))
   await userEvent.keyboard('{Escape}')
   expect(await screen.findByRole('columnheader', { name: 'Hãng sản xuất' })).toBeInTheDocument()
   expect(screen.getByText('Hãng A')).toBeVisible()

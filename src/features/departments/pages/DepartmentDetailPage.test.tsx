@@ -43,7 +43,7 @@ it('loads department and paged users, displaying the full user count', async () 
   })
   expect(await screen.findByText('Nguyễn An')).toBeVisible()
   expect(screen.getByText('25')).toBeVisible()
-  expect(screen.getByRole('tab', { name: 'Người dùng' })).toHaveAttribute('data-state', 'active')
+  expect(screen.getByRole('tab', { name: 'Người dùng' })).toHaveAttribute('aria-selected', 'true')
 })
 it('shows a retryable error for unavailable department', async () => {
   server.use(

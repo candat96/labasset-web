@@ -133,18 +133,29 @@ function NavMenu({ collapsed, onNavigate }: { collapsed: boolean; onNavigate?: (
           </Link>
         ),
       }
+    const children = group.items.map((item) => ({
+      key: item.path,
+      label: (
+        <Link to={item.path} onClick={onNavigate} data-testid="nav-item">
+          {label(item.labelKey)}
+        </Link>
+      ),
+    }))
     return {
       key: group.key,
       icon,
       label: label(group.labelKey),
-      children: group.items.map((item) => ({
-        key: item.path,
-        label: (
-          <Link to={item.path} onClick={onNavigate} data-testid="nav-item">
-            {label(item.labelKey)}
-          </Link>
-        ),
-      })),
+      // Thu gọn: menu con bật ra bên cạnh — thêm tên nhóm ở đầu để biết đang ở nhóm nào.
+      children: collapsed
+        ? [
+            {
+              type: 'group' as const,
+              key: `${group.key}:title`,
+              label: label(group.labelKey),
+              children,
+            },
+          ]
+        : children,
     }
   })
 

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders, fakeSession } from '@/test/utils'
+import { selectRoot } from '@/test/antd'
 import { useAuthStore } from '@/stores/auth.store'
 import { detail, validationError } from './fixtures'
 import { Component } from './EquipmentFormPage'
@@ -120,11 +121,13 @@ it('đổi khoa → xoá phòng đã chọn và nạp phòng của khoa mới', 
   await userEvent.click(screen.getByRole('combobox', { name: 'Khoa' }))
   await userEvent.click(await screen.findByText('HH — Huyết học'))
   await pickRoom('Phòng Huyết học')
-  expect(screen.getByRole('combobox', { name: 'Phòng' })).toHaveTextContent('Phòng Huyết học')
+  expect(selectRoot(screen.getByRole('combobox', { name: 'Phòng' }))).toHaveTextContent(
+    'Phòng Huyết học',
+  )
   await userEvent.click(screen.getByRole('combobox', { name: 'Khoa' }))
   await userEvent.click(await screen.findByText('SH — Sinh hoá'))
   await waitFor(() =>
-    expect(screen.getByRole('combobox', { name: 'Phòng' })).not.toHaveTextContent(
+    expect(selectRoot(screen.getByRole('combobox', { name: 'Phòng' }))).not.toHaveTextContent(
       'Phòng Huyết học',
     ),
   )
@@ -174,7 +177,9 @@ it('nút "+" tạo phòng nhanh cho khoa đang chọn rồi tự chọn phòng �
   // mã để trống → bỏ khỏi body, server tự sinh (handoff 16)
   expect(bodies[0]).not.toHaveProperty('code')
   await waitFor(() =>
-    expect(screen.getByRole('combobox', { name: 'Phòng' })).toHaveTextContent('Phòng mới'),
+    expect(selectRoot(screen.getByRole('combobox', { name: 'Phòng' }))).toHaveTextContent(
+      'Phòng mới',
+    ),
   )
 })
 
@@ -232,7 +237,9 @@ it('sửa máy: khoá mã máy và không gửi code/departmentId', async () => 
   expect(codeInput).toBeDisabled()
   expect(screen.queryByRole('combobox', { name: 'Khoa' })).not.toBeInTheDocument()
   // sửa: phòng hiện tại giữ nguyên (không bị xoá bởi reset), chọn được theo khoa của máy
-  expect(screen.getByRole('combobox', { name: 'Phòng' })).toHaveTextContent('Phòng Huyết học')
+  expect(selectRoot(screen.getByRole('combobox', { name: 'Phòng' }))).toHaveTextContent(
+    'Phòng Huyết học',
+  )
   await userEvent.clear(screen.getByLabelText('Nguyên giá'))
   await userEvent.type(screen.getByLabelText('Nguyên giá'), '2500000')
   expect(screen.getByLabelText('Nguyên giá')).toHaveValue('2500000')
@@ -257,7 +264,7 @@ it('render đủ nhóm trường trong SectionCard, lưới 3 cột và nút qua
   expect(general).toBeVisible()
   expect(specs).toBeVisible()
   // lưới ô nhập 3 cột, khoảng cách 20px
-  const grid = general.closest('section')!.querySelector('div.grid')
+  const grid = general.closest('.ant-card')!.querySelector('div.grid')
   expect(grid).toHaveClass('gap-5')
   expect(grid).toHaveClass('lg:grid-cols-3')
   // trường đại diện của từng nhóm đều render

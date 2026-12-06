@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Descriptions, Typography } from 'antd'
 import { cn } from '@/lib/utils'
 
 export interface DataListItem {
@@ -8,8 +9,15 @@ export interface DataListItem {
   full?: boolean
 }
 
+/** Số cột theo breakpoint: 1 cột trên điện thoại, đủ `columns` từ màn rộng. */
+const COLUMN = {
+  1: { xs: 1, sm: 1, md: 1, lg: 1, xl: 1, xxl: 1 },
+  2: { xs: 1, sm: 2, md: 2, lg: 2, xl: 2, xxl: 2 },
+  3: { xs: 1, sm: 2, md: 2, lg: 2, xl: 3, xxl: 3 },
+} as const
+
 /**
- * Danh sách nhãn/giá trị cho màn chi tiết: nhãn 12.5 muted, giá trị 14/500.
+ * Danh sách nhãn/giá trị cho màn chi tiết = antd Descriptions (nhãn trên, giá trị dưới).
  * `columns` 1–3; giá trị rỗng hiện "—".
  */
 export function DataList({
@@ -22,29 +30,24 @@ export function DataList({
   className?: string
 }) {
   return (
-    <dl
-      className={cn(
-        'grid gap-x-6 gap-y-4',
-        columns === 1 && 'grid-cols-1',
-        columns === 2 && 'grid-cols-1 sm:grid-cols-2',
-        columns === 3 && 'grid-cols-1 sm:grid-cols-2 xl:grid-cols-3',
-        className,
-      )}
-    >
-      {items.map((item, i) => (
-        <div key={i} className={cn('min-w-0', item.full && 'sm:col-span-full')}>
-          <dt className="text-muted-foreground text-[12.5px] leading-4 font-medium">
-            {item.label}
-          </dt>
-          <dd className="mt-1 text-[14px] leading-5 font-medium break-words">
-            {item.value === null || item.value === undefined || item.value === '' ? (
-              <span className="text-subtle">—</span>
-            ) : (
-              item.value
-            )}
-          </dd>
-        </div>
-      ))}
-    </dl>
+    <Descriptions
+      className={cn('ui-data-list', className)}
+      layout="vertical"
+      size="small"
+      colon={false}
+      column={COLUMN[columns]}
+      items={items.map((item, i) => ({
+        key: i,
+        label: item.label,
+        // Mục `full` luôn bắt đầu hàng mới: mục ngay trước nó cũng "filled" để khép hàng.
+        span: item.full || items[i + 1]?.full ? 'filled' : 1,
+        children:
+          item.value === null || item.value === undefined || item.value === '' ? (
+            <Typography.Text type="secondary">—</Typography.Text>
+          ) : (
+            <span className="font-medium break-words">{item.value}</span>
+          ),
+      }))}
+    />
   )
 }

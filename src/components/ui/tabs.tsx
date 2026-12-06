@@ -1,88 +1,208 @@
-import * as React from "react"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
-import { Tabs as TabsPrimitive } from "radix-ui"
+import * as React from 'react'
+import { Tabs as AntTabs, type TabsProps as AntTabsProps } from 'antd'
+import { cn } from '@/lib/utils'
+
+
+/*
+ * Tabs giữ API kiểu Radix (Tabs / TabsList / TabsTrigger / TabsContent) nhưng thanh tab là antd Tabs:
+ * - Tabs giữ giá trị đang chọn (điều khiển `value`/`onValueChange` hoặc tự giữ `defaultValue`) trong context.
+ * - TabsList dựng antd Tabs CHỈ làm thanh tab (items lấy từ TabsTrigger con; ô nội dung antd bị ẩn).
+ * - TabsContent tự vẽ tại chỗ của nó khi đang chọn ⇒ bố cục tự do của trang (nội dung lồng trong div,
+ *   thanh tab dọc bên trái…) giữ nguyên. Tab không chọn bị tháo khỏi DOM như Radix; `forceMount` thì
+ *   vẫn vẽ với data-state="inactive" để trang tự ẩn bằng class.
+ * - Vai trò ARIA: tab (antd) ↔ tabpanel (TabsContent) nối bằng aria-controls / aria-labelledby.
+ */
+
+type TabsContextValue = {
+  value: string
+  setValue: (value: string) => void
+  orientation: 'horizontal' | 'vertical'
+  baseId: string
+}
+const TabsContext = React.createContext<TabsContextValue | null>(null)
+
+function useTabsContext() {
+  const ctx = React.useContext(TabsContext)
+  if (!ctx) throw new Error('Thành phần Tabs phải nằm trong <Tabs>')
+  return ctx
+}
+
+/** id an toàn cho DOM (useId có dấu ":"; giá trị tab có thể có khoảng trắng). */
+const safe = (value: string) => value.replace(/[^\w-]/g, '_')
 
 function Tabs({
+  value,
+  defaultValue,
+  onValueChange,
+  orientation = 'horizontal',
   className,
-  orientation = "horizontal",
+  children,
+  dir: _dir,
+  activationMode: _activationMode,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Root>) {
+}: Omit<React.ComponentProps<'div'>, 'defaultValue' | 'dir'> & {
+  value?: string
+  defaultValue?: string
+  onValueChange?: (value: string) => void
+  orientation?: 'horizontal' | 'vertical'
+  dir?: 'ltr' | 'rtl'
+  activationMode?: 'automatic' | 'manual'
+}) {
+  // Dùng chung cơ chế điều khiển/tự giữ như Dialog nhưng với chuỗi
+  const [inner, setInner] = React.useState(defaultValue ?? '')
+  const current = value !== undefined ? value : inner
+  const onChangeRef = React.useRef(onValueChange)
+  React.useEffect(() => {
+    onChangeRef.current = onValueChange
+  })
+  const controlled = value !== undefined
+  const setValue = React.useCallback(
+    (next: string) => {
+      if (!controlled) setInner(next)
+      onChangeRef.current?.(next)
+    },
+    [controlled],
+  )
+  const baseId = `tabs${safe(React.useId())}`
+  const ctx = React.useMemo(
+    () => ({ value: current, setValue, orientation, baseId }),
+    [current, setValue, orientation, baseId],
+  )
   return (
-    <TabsPrimitive.Root
-      data-slot="tabs"
-      data-orientation={orientation}
-      orientation={orientation}
-      className={cn(
-        "group/tabs flex gap-2 data-[orientation=horizontal]:flex-col",
-        className
-      )}
-      {...props}
-    />
+    <TabsContext.Provider value={ctx}>
+      <div
+        data-slot="tabs"
+        data-orientation={orientation}
+        className={cn('flex gap-3', orientation === 'horizontal' && 'flex-col', className)}
+        {...props}
+      >
+        {children}
+      </div>
+    </TabsContext.Provider>
   )
 }
 
-const tabsListVariants = cva(
-  "group/tabs-list inline-flex w-fit items-center justify-center rounded-md p-[3px] text-muted-foreground group-data-[orientation=horizontal]/tabs:h-9 group-data-[orientation=vertical]/tabs:h-fit group-data-[orientation=vertical]/tabs:flex-col data-[variant=line]:rounded-none data-[variant=line]:border-b data-[variant=line]:border-divider",
-  {
-    variants: {
-      variant: {
-        default: "bg-muted",
-        line: "gap-1 bg-transparent",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  }
-)
+type TriggerProps = Omit<React.ComponentProps<'button'>, 'value'> & {
+  value: string
+  asChild?: boolean
+}
+
+/** Gom TabsTrigger trong cây con (qua Fragment / mảng / thẻ bọc). */
+function collectTriggers(children: React.ReactNode, out: React.ReactElement<TriggerProps>[] = []) {
+  React.Children.forEach(children, (child) => {
+    if (!React.isValidElement<{ children?: React.ReactNode }>(child)) return
+    if (child.type === TabsTrigger) out.push(child as React.ReactElement<TriggerProps>)
+    else collectTriggers(child.props.children, out)
+  })
+  return out
+}
+
+// Chỉ giữ class bố trí (lề, dính, rộng) của TabsList — giao diện tab do antd + global.css lo
+const LAYOUT_CLASS = /^(?:[a-z0-9]+:)*-?(?:m[trblxy]?-|sticky$|top-|self-|w-full$|max-w-|order-)/
 
 function TabsList({
   className,
-  variant = "default",
+  children,
+  variant: _variant,
+  loop: _loop,
+  'aria-label': ariaLabel,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.List> &
-  VariantProps<typeof tabsListVariants>) {
+}: React.ComponentProps<'div'> & {
+  variant?: 'default' | 'line' | null
+  loop?: boolean
+}) {
+  const { value, setValue, orientation, baseId } = useTabsContext()
+  const wrapRef = React.useRef<HTMLDivElement>(null)
+  const triggers = collectTriggers(children)
+  const items: AntTabsProps['items'] = triggers.map((trigger) => ({
+    key: trigger.props.value,
+    disabled: trigger.props.disabled,
+    label: (
+      <span
+        className="inline-flex items-center gap-1.5 [&_svg]:shrink-0"
+        data-slot="tabs-trigger"
+        data-state={trigger.props.value === value ? 'active' : 'inactive'}
+      >
+        {trigger.props.children}
+      </span>
+    ),
+    // Ô nội dung của antd không dùng (TabsContent tự vẽ) — ẩn hẳn
+    style: { display: 'none' },
+  }))
+
+  // antd không nhận aria-label cho tablist và trỏ aria-controls vào ô nội dung ẩn của nó:
+  // sửa lại để trỏ vào TabsContent thật.
+  React.useLayoutEffect(() => {
+    const root = wrapRef.current
+    if (!root) return
+    const list = root.querySelector('[role="tablist"]')
+    if (list && ariaLabel) list.setAttribute('aria-label', ariaLabel)
+    const prefix = `${baseId}-tab-`
+    root.querySelectorAll<HTMLElement>('[role="tab"]').forEach((tab) => {
+      if (!tab.id.startsWith(prefix)) return
+      const key = tab.id.slice(prefix.length)
+      tab.setAttribute('aria-controls', `${baseId}-content-${safe(key)}`)
+      tab.setAttribute('data-state', tab.getAttribute('aria-selected') === 'true' ? 'active' : 'inactive')
+    })
+  })
+
+  const layout = (className ?? '')
+    .split(/\s+/)
+    .filter((token) => LAYOUT_CLASS.test(token))
+    .join(' ')
+
   return (
-    <TabsPrimitive.List
-      data-slot="tabs-list"
-      data-variant={variant}
-      className={cn(tabsListVariants({ variant }), className)}
-      {...props}
-    />
+    <div ref={wrapRef} data-slot="tabs-list" className={cn('lab-tabs-list min-w-0', layout)} {...props}>
+        <AntTabs
+
+          id={baseId}
+          activeKey={value}
+          onChange={setValue}
+          items={items}
+          tabPosition={orientation === 'vertical' ? 'left' : 'top'}
+          destroyOnHidden
+          animated={false}
+          tabBarStyle={{ marginBottom: 0 }}
+        />
+    </div>
   )
 }
 
-function TabsTrigger({
-  className,
-  ...props
-}: React.ComponentProps<typeof TabsPrimitive.Trigger>) {
-  return (
-    <TabsPrimitive.Trigger
-      data-slot="tabs-trigger"
-      className={cn(
-        "relative inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-md border border-transparent px-2 py-1 text-sm font-medium whitespace-nowrap text-foreground/60 transition-all group-data-[orientation=vertical]/tabs:w-full group-data-[orientation=vertical]/tabs:justify-start hover:text-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:outline-1 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50 group-data-[variant=default]/tabs-list:data-[state=active]:shadow-sm group-data-[variant=line]/tabs-list:data-[state=active]:shadow-none dark:text-muted-foreground dark:hover:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        "group-data-[variant=line]/tabs-list:bg-transparent group-data-[variant=line]/tabs-list:rounded-none group-data-[variant=line]/tabs-list:font-medium group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent group-data-[variant=line]/tabs-list:data-[state=active]:font-semibold group-data-[variant=line]/tabs-list:data-[state=active]:text-primary dark:group-data-[variant=line]/tabs-list:data-[state=active]:border-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:bg-transparent dark:group-data-[variant=line]/tabs-list:data-[state=active]:text-primary",
-        "data-[state=active]:bg-background data-[state=active]:text-foreground dark:data-[state=active]:border-input dark:data-[state=active]:bg-input/30 dark:data-[state=active]:text-foreground",
-        "after:absolute after:bg-primary after:opacity-0 after:transition-opacity group-data-[orientation=horizontal]/tabs:after:inset-x-0 group-data-[orientation=horizontal]/tabs:after:bottom-[-5px] group-data-[orientation=horizontal]/tabs:after:h-0.5 group-data-[orientation=vertical]/tabs:after:inset-y-0 group-data-[orientation=vertical]/tabs:after:-right-1 group-data-[orientation=vertical]/tabs:after:w-0.5 group-data-[variant=line]/tabs-list:data-[state=active]:after:opacity-100",
-        className
-      )}
-      {...props}
-    />
-  )
+/** Chỉ đánh dấu một tab — TabsList đọc props của nó. */
+function TabsTrigger(_props: TriggerProps) {
+  return null
 }
 
 function TabsContent({
+  value,
+  forceMount,
   className,
+  children,
   ...props
-}: React.ComponentProps<typeof TabsPrimitive.Content>) {
+}: Omit<React.ComponentProps<'div'>, 'value'> & { value: string; forceMount?: true }) {
+  const ctx = useTabsContext()
+  const active = ctx.value === value
+  if (!active && !forceMount) return null
   return (
-    <TabsPrimitive.Content
+    <div
+      role="tabpanel"
       data-slot="tabs-content"
-      className={cn("flex-1 outline-none", className)}
+      data-state={active ? 'active' : 'inactive'}
+      data-orientation={ctx.orientation}
+      id={`${ctx.baseId}-content-${safe(value)}`}
+      aria-labelledby={`${ctx.baseId}-tab-${value}`}
+      tabIndex={0}
+      className={cn('min-w-0 flex-1 outline-none', className)}
       {...props}
-    />
+    >
+      {children}
+    </div>
   )
+}
+
+/** Giữ export cũ (một số chỗ có thể dùng để tạo class) — không còn tác dụng với antd. */
+function tabsListVariants(_opts?: { variant?: 'default' | 'line' | null }) {
+  return ''
 }
 
 export { Tabs, TabsList, TabsTrigger, TabsContent, tabsListVariants }

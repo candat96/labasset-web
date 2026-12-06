@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Alert } from 'antd'
 import { X } from 'lucide-react'
 import { api, unwrap } from '@/api/client'
-import { Button } from './ui/button'
+
+/** Thông báo hệ thống đang hiệu lực = antd Alert dạng banner, đóng được (nhớ trong localStorage). */
 export function AnnouncementBanner() {
   const [dismissed, setDismissed] = useState<string[]>(() => {
     try {
@@ -24,33 +26,27 @@ export function AnnouncementBanner() {
       {list.data
         ?.filter((a) => !dismissed.includes(a.id))
         .map((a) => (
-          <section
-            role="status"
-            key={a.id}
-            className={
-              a.level === 'warning'
-                ? 'border-b bg-amber-100 px-4 py-3 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                : 'border-b bg-sky-100 px-4 py-3 text-sky-800 dark:bg-sky-950 dark:text-sky-300'
-            }
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="font-semibold">{a.title}</h2>
-                <p className="whitespace-pre-wrap">{a.body}</p>
-              </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Đóng ${a.title}`}
-                onClick={() => {
-                  const next = [...dismissed, a.id]
-                  setDismissed(next)
+          <section role="status" key={a.id}>
+            <Alert
+              banner
+              showIcon
+              type={a.level === 'warning' ? 'warning' : 'info'}
+              message={<h2 className="m-0 text-sm font-semibold">{a.title}</h2>}
+              description={<p className="m-0 whitespace-pre-wrap">{a.body}</p>}
+              closable={{
+                'aria-label': `Đóng ${a.title}`,
+                closeIcon: <X className="size-4" aria-hidden />,
+              }}
+              onClose={() => {
+                const next = [...dismissed, a.id]
+                setDismissed(next)
+                try {
                   localStorage.setItem('labasset.dismissedAnnouncements', JSON.stringify(next))
-                }}
-              >
-                <X aria-hidden />
-              </Button>
-            </div>
+                } catch {
+                  // Trình duyệt chặn lưu trữ: chỉ ẩn trong phiên này.
+                }
+              }}
+            />
           </section>
         ))}
     </div>

@@ -1,14 +1,33 @@
-import * as React from "react"
-import { cn } from "@/lib/utils"
+import * as React from 'react'
+import { Input, type GetRef } from 'antd'
+import { assignRef, isInvalid } from './input'
 
-function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
+type TextAreaRef = GetRef<typeof Input.TextArea>
+
+/**
+ * Ô nhập nhiều dòng = antd Input.TextArea. Không truyền `rows` thì tự giãn theo nội dung
+ * (tối thiểu 3 dòng) như `field-sizing: content` trước đây. `ref` trỏ tới thẻ <textarea>.
+ */
+function Textarea({
+  className,
+  ref,
+  rows,
+  'aria-invalid': ariaInvalid,
+  ...props
+}: React.ComponentProps<'textarea'>) {
+  const setRef = React.useCallback(
+    (node: TextAreaRef | null) => assignRef(ref, node?.resizableTextArea?.textArea ?? null),
+    [ref],
+  )
   return (
-    <textarea
+    <Input.TextArea
+      ref={setRef}
+      rows={rows}
+      autoSize={rows ? undefined : { minRows: 3, maxRows: 16 }}
+      aria-invalid={ariaInvalid}
+      status={isInvalid(ariaInvalid) ? 'error' : undefined}
       data-slot="textarea"
-      className={cn(
-        "flex field-sizing-content min-h-24 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-sm transition-[color,box-shadow] outline-none placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20",
-        className
-      )}
+      className={className}
       {...props}
     />
   )

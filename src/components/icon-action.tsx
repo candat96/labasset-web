@@ -3,18 +3,17 @@ import { Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { cn } from '@/lib/utils'
 
+/** Tông nút: Sửa = nền brand nhạt, Xoá = nền đỏ nhạt (antd `variant="filled"`). */
 const tones = {
-  edit: 'bg-primary-soft text-primary hover:bg-primary/15 hover:text-primary',
-  delete: 'bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive',
+  edit: 'secondary',
+  delete: 'destructive-soft',
 } as const
 
 function IconAction({
   label,
   tone,
   icon,
-  className,
   ...props
 }: ComponentProps<typeof Button> & {
   label: string
@@ -24,14 +23,7 @@ function IconAction({
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button
-          type="button"
-          size="icon-sm"
-          variant="ghost"
-          {...props}
-          aria-label={label}
-          className={cn(tones[tone], className)}
-        >
+        <Button type="button" size="icon-sm" variant={tones[tone]} {...props} aria-label={label}>
           {icon}
         </Button>
       </TooltipTrigger>

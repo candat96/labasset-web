@@ -4,20 +4,12 @@ import {
   getCoreRowModel,
   useReactTable,
   type ColumnDef,
+  type Row,
   type SortingState,
   type VisibilityState,
 } from '@tanstack/react-table'
-import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
+import { Table as AntTable, type TableColumnsType, type TableProps } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { EmptyState } from '@/components/page/EmptyState'
 import { ErrorState } from '@/components/page/ErrorState'
 import { cn } from '@/lib/utils'
@@ -86,6 +78,12 @@ function withoutLocked<T>(
   return next
 }
 
+/**
+ * Bảng dữ liệu phía server. TanStack Table vẫn là "bộ máy" trạng thái (cột, ẩn/hiện,
+ * sắp xếp, ô) nên mọi `ColumnDef` ở nơi dùng giữ nguyên; phần vẽ là antd `Table`:
+ * cột antd dựng từ các cột lá đang hiện, tiêu đề/ô vẽ bằng `flexRender` của TanStack.
+ * Sắp xếp: antd `sortOrder` lấy từ `params.sort/order`, bấm tiêu đề → `onSortChange`.
+ */
 export function DataTable<T>({
   tableId,
   columns,
@@ -143,8 +141,69 @@ export function DataTable<T>({
     getCoreRowModel: getCoreRowModel(),
   })
 
-  const colCount = table.getVisibleLeafColumns().length || 1
   const hasFilterBar = isValidElement(toolbarLeft) && toolbarLeft.type === FilterBar
+  const leafHeaders = table.getHeaderGroups().at(-1)?.headers ?? []
+
+  const antColumns: TableColumnsType<Row<T>> = leafHeaders.map((h) => {
+    const column = h.column
+    const meta = column.columnDef.meta
+    const canSort = column.getCanSort()
+    const dir = column.getIsSorted()
+    const header = h.isPlaceholder ? null : flexRender(column.columnDef.header, h.getContext())
+    return {
+      key: column.id,
+      align: meta?.align,
+      className: cn(meta?.align === 'right' && 'tabular-nums', meta?.className),
+      sorter: canSort,
+      sortOrder: canSort
+        ? dir === 'asc'
+          ? 'ascend'
+          : dir === 'desc'
+            ? 'descend'
+            : null
+        : undefined,
+      sortDirections: ['ascend', 'descend'],
+      showSorterTooltip: false,
+      // Tiêu đề sắp xếp được là một nút có tên "Sắp xếp: <cột>" cho bàn phím / đọc màn
+      // hình; bấm nút thì sự kiện nổi lên ô tiêu đề và antd đổi chiều sắp xếp.
+      title: canSort ? (
+        <button
+          type="button"
+          className="cursor-pointer border-0 bg-transparent p-0 font-[inherit] text-inherit"
+          aria-label={`${t('table.sort')}: ${columnLabel(column)}`}
+        >
+          {header}
+        </button>
+      ) : (
+        header
+      ),
+      render: (_: unknown, row: Row<T>) => {
+        const cell = row.getVisibleCells().find((c) => c.column.id === column.id)
+        return cell ? flexRender(cell.column.columnDef.cell, cell.getContext()) : null
+      },
+    }
+  })
+
+  const onChange: TableProps<Row<T>>['onChange'] = (_pagination, _filters, sorter, extra) => {
+    if (extra.action !== 'sort' || !onSortChange) return
+    const s = Array.isArray(sorter) ? sorter[0] : sorter
+    const id = s?.order ? String(s.columnKey ?? '') : ''
+    if (!id) onSortChange(undefined, undefined)
+    else onSortChange(id, s?.order === 'descend' ? 'desc' : 'asc')
+  }
+
+  const rows = error ? [] : table.getRowModel().rows
+  let emptyText: ReactNode
+  if (isLoading) emptyText = <div className="h-40" aria-hidden />
+  else if (error) emptyText = <ErrorState error={error} onRetry={onRetry} />
+  else
+    emptyText = (
+      <EmptyState
+        title={emptyTitle ?? t('table.empty')}
+        description={emptyDescription}
+        action={emptyAction}
+      />
+    )
 
   return (
     <div className="bg-card shadow-card overflow-hidden rounded-md" data-slot="data-table">
@@ -152,7 +211,7 @@ export function DataTable<T>({
           "Cột" — thu gọn lại thay vì để một dải trắng rỗng cao bằng hàng lọc. */}
       <div
         className={cn(
-          'bg-card border-divider flex items-end justify-between gap-3 border-b px-4',
+          'bg-card flex items-end justify-between gap-3 border-b border-(--c-border) px-4',
           toolbarLeft ? 'py-3' : 'py-2',
         )}
       >
@@ -164,114 +223,19 @@ export function DataTable<T>({
           <ColumnToggle table={table} />
         </div>
       </div>
-      <div className="scroll-visible overflow-auto">
-        <Table>
-          <TableHeader className="sticky top-0 z-10">
-            {table.getHeaderGroups().map((hg) => (
-              <TableRow key={hg.id} className="hover:bg-transparent border-divider">
-                {hg.headers.map((h) => {
-                  const meta = h.column.columnDef.meta
-                  const canSort = h.column.getCanSort()
-                  const dir = h.column.getIsSorted()
-                  return (
-                    <TableHead
-                      key={h.id}
-                      aria-sort={
-                        canSort
-                          ? dir === 'asc'
-                            ? 'ascending'
-                            : dir === 'desc'
-                              ? 'descending'
-                              : 'none'
-                          : undefined
-                      }
-                      className={cn(
-                        meta?.align === 'right' && 'text-right',
-                        meta?.align === 'center' && 'text-center',
-                        meta?.className,
-                      )}
-                    >
-                      {h.isPlaceholder ? null : canSort ? (
-                        <button
-                          type="button"
-                          className="hover:text-foreground -ml-1 inline-flex items-center gap-1 rounded px-1 font-semibold uppercase"
-                          onClick={h.column.getToggleSortingHandler()}
-                          aria-label={`${t('table.sort')}: ${columnLabel(h.column)}`}
-                        >
-                          {flexRender(h.column.columnDef.header, h.getContext())}
-                          {dir === 'asc' ? (
-                            <ArrowUp className="size-3.5" aria-hidden />
-                          ) : dir === 'desc' ? (
-                            <ArrowDown className="size-3.5" aria-hidden />
-                          ) : (
-                            <ArrowUpDown className="size-3.5 opacity-50" aria-hidden />
-                          )}
-                        </button>
-                      ) : (
-                        flexRender(h.column.columnDef.header, h.getContext())
-                      )}
-                    </TableHead>
-                  )
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              Array.from({ length: 10 }).map((_, i) => (
-                <TableRow key={`s${i}`} aria-busy>
-                  {Array.from({ length: colCount }).map((__, j) => (
-                    <TableCell key={j} className="h-12">
-                      <Skeleton className="h-4 w-full" />
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
-            ) : error ? (
-              <TableRow>
-                <TableCell colSpan={colCount}>
-                  <ErrorState error={error} onRetry={onRetry} />
-                </TableCell>
-              </TableRow>
-            ) : table.getRowModel().rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={colCount}>
-                  <EmptyState
-                    title={emptyTitle ?? t('table.empty')}
-                    description={emptyDescription}
-                    action={emptyAction}
-                  />
-                </TableCell>
-              </TableRow>
-            ) : (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  className={cn(onRowClick && 'cursor-pointer')}
-                  onClick={onRowClick ? () => onRowClick(row.original) : undefined}
-                >
-                  {row.getVisibleCells().map((cell) => {
-                    const meta = cell.column.columnDef.meta
-                    return (
-                      <TableCell
-                        key={cell.id}
-                        className={cn(
-                          'h-12 py-1',
-                          meta?.align === 'right' && 'text-right tabular-nums',
-                          meta?.align === 'center' && 'text-center',
-                          meta?.className,
-                        )}
-                      >
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </TableCell>
-                    )
-                  })}
-                </TableRow>
-              ))
-            )}
-          </TableBody>
-        </Table>
-      </div>
+      <AntTable<Row<T>>
+        size="middle"
+        columns={antColumns}
+        dataSource={rows}
+        rowKey={(row) => row.id}
+        loading={isLoading}
+        pagination={false}
+        scroll={{ x: 'max-content' }}
+        locale={{ emptyText }}
+        onChange={onChange}
+        rowClassName={onRowClick ? 'row-clickable' : undefined}
+        onRow={onRowClick ? (row) => ({ onClick: () => onRowClick(row.original) }) : undefined}
+      />
       {!error && (
         <DataTablePagination
           page={params.page}

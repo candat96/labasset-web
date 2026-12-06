@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Typography } from 'antd'
 import { getFileUrl } from '@/api/files'
 
 /**
@@ -15,10 +16,10 @@ export function FileLink({ fileId, label }: { fileId: string | null | undefined;
     staleTime: 600_000,
   })
   if (!fileId) return <span>—</span>
-  if (!url.data) return <span className="text-muted-foreground">…</span>
+  if (!url.data) return <Typography.Text type="secondary">…</Typography.Text>
   return (
-    <a className="text-primary" href={url.data.url} target="_blank" rel="noreferrer">
+    <Typography.Link href={url.data.url} target="_blank" rel="noreferrer">
       {label}
-    </a>
+    </Typography.Link>
   )
 }

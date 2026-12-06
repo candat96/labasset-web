@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders, fakeSession } from '@/test/utils'
+import { selectRoot } from '@/test/antd'
 import { useAuthStore } from '@/stores/auth.store'
 import { Component } from './SettingsPage'
 
@@ -174,12 +175,14 @@ const openAiTab = async () => {
 it('renders the AI provider form with chat and embedding blocks', async () => {
   await openAiTab()
   expect(screen.getByLabelText('Bật trợ lý AI')).not.toBeChecked()
-  expect(screen.getByLabelText('Giao thức')).toHaveTextContent('OpenAI-compatible')
-  expect(screen.getByLabelText('Nhà cung cấp')).toHaveTextContent('OpenAI')
+  expect(selectRoot(screen.getByLabelText('Giao thức'))).toHaveTextContent('OpenAI-compatible')
+  expect(selectRoot(screen.getByLabelText('Nhà cung cấp'))).toHaveTextContent('OpenAI')
   expect(screen.getByLabelText('Base URL')).toHaveValue('https://api.openai.com/v1')
   expect(screen.getByLabelText('Mô hình')).toHaveValue('gpt-4o-mini')
   expect(screen.getByLabelText('API key (đã đặt)')).toBeVisible()
-  expect(screen.getByLabelText('Giao thức embedding')).toHaveTextContent('OpenAI-compatible')
+  expect(selectRoot(screen.getByLabelText('Giao thức embedding'))).toHaveTextContent(
+    'OpenAI-compatible',
+  )
   expect(screen.getByLabelText('Base URL embedding')).toHaveValue('https://api.openai.com/v1')
   expect(screen.getByLabelText('Mô hình embedding')).toHaveValue('text-embedding-3-small')
   expect(screen.getByLabelText('API key embedding (chưa đặt)')).toBeVisible()
@@ -191,7 +194,7 @@ it('fills Base URL from the selected provider preset', async () => {
   await userEvent.click(screen.getByLabelText('Nhà cung cấp'))
   await userEvent.click(screen.getByRole('option', { name: 'OpenRouter' }))
   expect(screen.getByLabelText('Base URL')).toHaveValue('https://openrouter.ai/api/v1')
-  expect(screen.getByLabelText('Giao thức')).toHaveTextContent('OpenAI-compatible')
+  expect(selectRoot(screen.getByLabelText('Giao thức'))).toHaveTextContent('OpenAI-compatible')
   await userEvent.click(screen.getByLabelText('Nhà cung cấp embedding'))
   await userEvent.click(screen.getByRole('option', { name: 'Voyage' }))
   expect(screen.getByLabelText('Base URL embedding')).toHaveValue('https://api.voyageai.com/v1')

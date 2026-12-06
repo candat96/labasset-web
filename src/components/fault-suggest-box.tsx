@@ -4,7 +4,7 @@ import { suggestFaults } from '@/api/faults'
 import { messageFor } from '@/api/errors'
 import { StatusBadge } from '@/components/status-badge'
 import { faultSeverityMap } from '@/lib/status-maps'
-import { Button } from '@/components/ui/button'
+import { Button } from 'antd'
 import { cn } from '@/lib/utils'
 
 /** Bản ghi lỗi trong một dòng gợi ý. */
@@ -52,7 +52,7 @@ export function FaultSuggestBox({
     return (
       <p role="alert">
         {messageFor(query.error)}{' '}
-        <Button variant="ghost" size="sm" onClick={() => void query.refetch()}>
+        <Button type="link" size="small" onClick={() => void query.refetch()}>
           Thử lại
         </Button>
       </p>
@@ -72,8 +72,10 @@ export function FaultSuggestBox({
             <button
               type="button"
               className={cn(
-                'w-full rounded-md border p-3 text-left',
-                selected ? 'border-primary bg-primary/5' : 'hover:bg-muted/50',
+                'w-full cursor-pointer rounded-md border p-3 text-left transition-colors',
+                selected
+                  ? 'border-(--c-brand) bg-(--c-brand-tint)'
+                  : 'border-(--c-border) bg-(--c-card) hover:border-(--c-brand)',
               )}
               onClick={() => onSelect(row.fault)}
             >

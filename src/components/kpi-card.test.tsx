@@ -2,11 +2,18 @@ import { render, screen } from '@testing-library/react'
 import { KpiCard } from './kpi-card'
 import { statusVariantMap, statusVariant } from '@/lib/status-variant'
 
-describe('KpiCard (handoff 10 §4)', () => {
-  it('render nhãn 13 muted, số 26/700 tabular', () => {
+describe('KpiCard (antd Card + Statistic)', () => {
+  it('render nhãn 13, số trong Statistic của antd', () => {
     render(<KpiCard title="Số máy" value={12} tone="info" />)
     expect(screen.getByText('Số máy')).toHaveClass('text-[13px]')
-    expect(screen.getByText('12')).toHaveClass('text-[24px]', 'font-bold', 'tabular-nums')
+    const value = screen.getByText('12')
+    expect(value.closest('.ant-statistic-content')).not.toBeNull()
+    expect(screen.getByTestId('kpi-card')).toHaveClass('ant-card')
+  })
+
+  it('giữ nguyên chuỗi giá trị đã định dạng (không tự thêm dấu phân cách)', () => {
+    render(<KpiCard title="Tổng" value={12345} />)
+    expect(screen.getByText('12345')).toBeInTheDocument()
   })
 
   it('giá trị 0 → neutral, kể cả khi tone là success', () => {
@@ -19,13 +26,15 @@ describe('KpiCard (handoff 10 §4)', () => {
     expect(screen.getByTestId('kpi-card').dataset.tone).toBe('danger')
   })
 
-  it('xu hướng ±% dạng badge có mũi tên; 0% hiển thị neutral', () => {
+  it('xu hướng ±% dạng Tag có mũi tên; 0% hiển thị neutral', () => {
     const { rerender } = render(<KpiCard title="Tồn" value={5} trend={12} />)
     expect(screen.getByText('+12%')).toBeInTheDocument()
     rerender(<KpiCard title="Tồn" value={5} trend={-4} />)
     expect(screen.getByText('-4%')).toBeInTheDocument()
     rerender(<KpiCard title="Tồn" value={5} trend={0} />)
-    expect(screen.getByTestId('kpi-trend').className).toContain('bg-neutral-bg')
+    const trend = screen.getByTestId('kpi-trend')
+    expect(trend).toHaveClass('ant-tag')
+    expect(trend.dataset.tone).toBe('neutral')
   })
 })
 

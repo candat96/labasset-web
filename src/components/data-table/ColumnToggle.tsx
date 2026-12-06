@@ -1,38 +1,43 @@
 import type { Table } from '@tanstack/react-table'
-import { Columns3 } from 'lucide-react'
+import { useState } from 'react'
+import { SettingOutlined } from '@ant-design/icons'
+import { Button, Checkbox, Popover } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { columnLabel } from './column-label'
 
+/** Nút "Cột": danh sách ô tích ẩn/hiện cột (popover antd, bấm tích không đóng popover). */
 export function ColumnToggle<T>({ table }: { table: Table<T> }) {
   const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
   const columns = table.getAllLeafColumns().filter((c) => c.getCanHide())
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" aria-label={t('table.columns')}>
-          <Columns3 aria-hidden />
-          <span className="hidden sm:inline">{t('table.columns')}</span>
-        </Button>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-48">
-        {columns.map((c) => (
-          <DropdownMenuCheckboxItem
-            key={c.id}
-            checked={c.getIsVisible()}
-            onCheckedChange={(v) => c.toggleVisibility(!!v)}
-            onSelect={(e) => e.preventDefault()}
-          >
-            {columnLabel(c)}
-          </DropdownMenuCheckboxItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <Popover
+      trigger="click"
+      placement="bottomRight"
+      arrow={false}
+      open={open}
+      onOpenChange={setOpen}
+      content={
+        <div
+          className="flex max-h-80 w-48 flex-col gap-1.5 overflow-y-auto"
+          role="group"
+          aria-label={t('table.columns')}
+        >
+          {columns.map((c) => (
+            <Checkbox
+              key={c.id}
+              checked={c.getIsVisible()}
+              onChange={(e) => c.toggleVisibility(e.target.checked)}
+            >
+              {columnLabel(c)}
+            </Checkbox>
+          ))}
+        </div>
+      }
+    >
+      <Button size="small" icon={<SettingOutlined aria-hidden />} aria-label={t('table.columns')}>
+        <span className="hidden sm:inline">{t('table.columns')}</span>
+      </Button>
+    </Popover>
   )
 }

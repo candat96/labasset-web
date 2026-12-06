@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Input } from 'antd'
 import {
   AlertDialog,
   AlertDialogContent,
@@ -9,8 +10,7 @@ import {
   AlertDialogCancel,
   AlertDialogAction,
 } from '@/components/ui/alert-dialog'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+
 interface ConfirmOptions {
   title: string
   description?: string
@@ -18,6 +18,11 @@ interface ConfirmOptions {
   destructive?: boolean
   confirmLabel?: string
 }
+
+/**
+ * Xác nhận dạng promise: `const ok = await confirm({...})` → chuỗi lý do (rỗng nếu không bắt buộc)
+ * khi đồng ý, `false` khi huỷ. Trang đặt `{dialog}` vào JSX. Giao diện: hộp confirm antd.
+ */
 export function useConfirm() {
   const [options, setOptions] = useState<ConfirmOptions | null>(null)
   const [reason, setReason] = useState('')
@@ -34,10 +39,14 @@ export function useConfirm() {
     },
     [],
   )
+  // Giữ nội dung lần hỏi gần nhất để chữ không biến mất trong lúc hộp đang mờ dần khi đóng
+  const [lastOptions, setLastOptions] = useState<ConfirmOptions | null>(null)
+  const shown = options ?? lastOptions
   const confirm = useCallback((next: ConfirmOptions) => {
     resolver.current?.(false)
     setReason('')
     setOptions(next)
+    setLastOptions(next)
     return new Promise<string | false>((resolve) => {
       resolver.current = resolve
     })
@@ -51,15 +60,17 @@ export function useConfirm() {
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{options?.title}</AlertDialogTitle>
+          <AlertDialogTitle>{shown?.title}</AlertDialogTitle>
           <AlertDialogDescription>
-            {options?.description ?? 'Vui lòng xác nhận thao tác.'}
+            {shown?.description ?? 'Vui lòng xác nhận thao tác.'}
           </AlertDialogDescription>
         </AlertDialogHeader>
-        {options?.requireReason && (
-          <div className="space-y-2">
-            <Label htmlFor="confirm-reason">Lý do (bắt buộc)</Label>
-            <Textarea
+        {shown?.requireReason && (
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="confirm-reason" className="text-sm font-semibold">
+              Lý do (bắt buộc)
+            </label>
+            <Input.TextArea
               id="confirm-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -70,15 +81,11 @@ export function useConfirm() {
         <AlertDialogFooter>
           <AlertDialogCancel onClick={() => finish(false)}>Huỷ</AlertDialogCancel>
           <AlertDialogAction
-            className={
-              options?.destructive
-                ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
-                : ''
-            }
-            disabled={options?.requireReason && !reason.trim()}
+            danger={shown?.destructive}
+            disabled={shown?.requireReason && !reason.trim()}
             onClick={() => finish(reason.trim())}
           >
-            {options?.confirmLabel ?? 'Xác nhận'}
+            {shown?.confirmLabel ?? 'Xác nhận'}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

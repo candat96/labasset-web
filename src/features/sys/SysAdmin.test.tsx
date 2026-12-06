@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders } from '@/test/utils'
+import { typeDate } from '@/test/antd'
 import { useSysAuthStore } from '@/stores/sys-auth.store'
 import { Component as Hospitals } from './hospitals/pages/HospitalsPage'
 import { Component as HospitalForm } from './hospitals/pages/HospitalFormPage'
@@ -125,7 +126,7 @@ it('creates a system announcement', async () => {
   const form = within(screen.getByRole('dialog'))
   await userEvent.type(form.getByLabelText('Tiêu đề'), 'Bảo trì')
   await userEvent.type(form.getByLabelText('Nội dung'), 'Tối nay')
-  await userEvent.type(form.getByLabelText('Bắt đầu'), '2026-09-19T10:00')
+  await typeDate(form.getByLabelText('Bắt đầu'), '19/09/2026 10:00')
   await userEvent.click(form.getByRole('button', { name: 'Lưu' }))
   await waitFor(() => expect(saved[0]).toMatchObject({ title: 'Bảo trì', body: 'Tối nay' }))
 })

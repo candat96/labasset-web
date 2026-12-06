@@ -1,3 +1,6 @@
+/* Thứ tự layer: antd nằm trên base (preflight) nhưng dưới components/utilities của Tailwind,
+   nên class Tailwind truyền vào component antd (w-40, hidden, text-destructive…) vẫn có tác dụng. */
+@layer theme, base, antd, components, utilities;
 @import 'tailwindcss';
 @import '@fontsource-variable/roboto';
 @import 'tw-animate-css';

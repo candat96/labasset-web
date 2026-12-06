@@ -1,17 +1,15 @@
+import { Pagination, Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { Badge } from '@/components/ui/badge'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import { formatNumber } from '@/lib/format/number'
-import { TablePager } from './TablePager'
+import { pagerItemRender } from './pager-items'
 
 export const PAGE_SIZES = [20, 50, 100]
 
+/**
+ * Chân bảng: "Hiển thị x–y / N" + số dòng đang chọn bên trái, antd Pagination
+ * (chọn số dòng mỗi trang) bên phải. Đổi số dòng chỉ gọi `onLimitChange`
+ * (useServerTable tự về trang 1).
+ */
 export function DataTablePagination({
   page,
   limit,
@@ -31,9 +29,8 @@ export function DataTablePagination({
   const { t } = useTranslation()
   const from = total === 0 ? 0 : (page - 1) * limit + 1
   const to = Math.min(page * limit, total)
-  const pages = Math.max(1, Math.ceil(total / limit))
   return (
-    <div className="border-divider flex flex-wrap items-center justify-between gap-3 border-t px-4 py-2.5 text-[13px]">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-(--c-border) px-4 py-2.5 text-[13px]">
       <div className="text-muted-foreground flex items-center gap-2">
         <span>
           {t('table.showing', {
@@ -43,27 +40,27 @@ export function DataTablePagination({
           })}
         </span>
         {selectedCount > 0 && (
-          <Badge variant="info" data-testid="table-selected-count">
+          <Tag color="processing" bordered={false} data-testid="table-selected-count">
             {t('table.selected', { count: selectedCount })}
-          </Badge>
+          </Tag>
         )}
       </div>
-      <div className="flex items-center gap-2">
-        <span className="text-muted-foreground hidden sm:inline">{t('table.rowsPerPage')}</span>
-        <Select value={String(limit)} onValueChange={(v) => onLimitChange(Number(v))}>
-          <SelectTrigger size="sm" className="w-20" aria-label={t('table.rowsPerPage')}>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {PAGE_SIZES.map((n) => (
-              <SelectItem key={n} value={String(n)}>
-                {n}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <TablePager page={page} pages={pages} onPageChange={onPageChange} />
-      </div>
+      <Pagination
+        current={page}
+        pageSize={limit}
+        total={total}
+        showSizeChanger
+        pageSizeOptions={PAGE_SIZES}
+        onChange={(nextPage, nextSize) => {
+          if (nextSize !== limit) onLimitChange(nextSize)
+          else onPageChange(nextPage)
+        }}
+        itemRender={pagerItemRender({
+          prev: t('table.prev'),
+          next: t('table.next'),
+          current: page,
+        })}
+      />
     </div>
   )
 }

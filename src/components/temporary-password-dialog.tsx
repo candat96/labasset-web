@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { Button } from 'antd'
 import { toast } from '@/lib/toast'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from './ui/dialog'
-import { Button } from './ui/button'
+
+/** Hiện mật khẩu tạm một lần (sau khi tạo người dùng / đặt lại mật khẩu). */
 export function TemporaryPasswordDialog({
   password,
   onClose,
@@ -27,8 +29,12 @@ export function TemporaryPasswordDialog({
             Chỉ hiển thị một lần. Lưu lại và chuyển riêng cho người dùng.
           </DialogDescription>
         </DialogHeader>
-        <code className="bg-muted break-all rounded p-3 text-base select-all">{password}</code>
+        <code className="bg-muted border-divider rounded-md border p-3 font-mono text-base break-all select-all">
+          {password}
+        </code>
         <Button
+          type="primary"
+          block
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(password ?? '')
@@ -41,7 +47,7 @@ export function TemporaryPasswordDialog({
           {copied ? 'Đã sao chép' : 'Sao chép'}
         </Button>
         <Button
-          variant="outline"
+          block
           onClick={() => {
             setCopied(false)
             onClose()

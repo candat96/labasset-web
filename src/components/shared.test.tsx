@@ -1,11 +1,12 @@
 import { File as NativeFile } from 'node:buffer'
 import { useState } from 'react'
-import { screen, waitFor, fireEvent } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useForm } from 'react-hook-form'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders, fakeSession } from '@/test/utils'
+import { typeDate, typeInSelect } from '@/test/antd'
 import { useAuthStore } from '@/stores/auth.store'
 import { Form } from './ui/form'
 import { StatusBadge } from './status-badge'
@@ -92,8 +93,8 @@ it('debounces API references, selects multiple values and clears', async () => {
     )
   }
   renderWithProviders(<Example />)
-  await userEvent.click(screen.getByRole('combobox', { name: 'Khoa' }))
-  await userEvent.type(screen.getAllByRole('combobox')[1]!, 'XN')
+  // Ô antd: gõ tìm thẳng trong chính ô combobox
+  await typeInSelect('Khoa', 'XN')
   await waitFor(() => expect(searches).toContain('XN'))
   await userEvent.click(screen.getByRole('option', { name: 'XN — Xét nghiệm' }))
   expect(screen.getByRole('option')).toHaveAttribute('aria-selected', 'true')
@@ -128,9 +129,8 @@ it('preserves decimal strings and emits ISO date/time values', async () => {
   renderWithProviders(<Example />)
   await userEvent.type(screen.getByLabelText('Tiền'), '999999999999999999')
   await userEvent.type(screen.getByLabelText('Số lượng'), '1.250')
-  await userEvent.click(screen.getByLabelText('Ngày'))
-  await userEvent.click(screen.getByRole('button', { name: /ngày 19 tháng 09 năm 2026/i }))
-  fireEvent.change(screen.getByLabelText('Thời điểm'), { target: { value: '2026-09-19T12:00' } })
+  await typeDate(screen.getByLabelText('Ngày'), '19/09/2026')
+  await typeDate(screen.getByLabelText('Thời điểm'), '19/09/2026 12:00')
   await userEvent.click(screen.getByRole('button', { name: 'Lưu' }))
   expect(output).toEqual({
     money: '999999999999999999',

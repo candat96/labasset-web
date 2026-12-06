@@ -1,182 +1,226 @@
-"use client"
+import * as React from 'react'
+import { Button as AntButton, type ButtonProps } from 'antd'
+import { cn } from '@/lib/utils'
+import { ModalShell, pickDomAttrs, useOpenState, withClick } from './dialog'
 
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { AlertDialog as AlertDialogPrimitive } from "radix-ui"
+/*
+ * AlertDialog (hộp xác nhận) dựng trên antd Modal, giữ API compound kiểu Radix.
+ * Khác Dialog thường: hẹp (416 như Modal.confirm của antd), nằm giữa màn hình, role="alertdialog",
+ * bấm ra ngoài KHÔNG đóng. AlertDialogAction/Cancel là Button antd (primary / default);
+ * Action tự đóng hộp sau onClick trừ khi gọi `event.preventDefault()` (giống Radix).
+ */
 
-import { Button } from "@/components/ui/button"
+type AlertDialogContextValue = { open: boolean; setOpen: (open: boolean) => void }
+const AlertDialogContext = React.createContext<AlertDialogContextValue | null>(null)
+
+function useAlertDialogContext() {
+  const ctx = React.useContext(AlertDialogContext)
+  if (!ctx) throw new Error('Thành phần AlertDialog phải nằm trong <AlertDialog>')
+  return ctx
+}
 
 function AlertDialog({
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />
+  open,
+  defaultOpen,
+  onOpenChange,
+  children,
+}: {
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  children?: React.ReactNode
+}) {
+  const [value, setOpen] = useOpenState(open, defaultOpen, onOpenChange)
+  const ctx = React.useMemo(() => ({ open: value, setOpen }), [value, setOpen])
+  return <AlertDialogContext.Provider value={ctx}>{children}</AlertDialogContext.Provider>
 }
 
 function AlertDialogTrigger({
+  asChild,
+  children,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Trigger>) {
+}: React.ComponentProps<'button'> & { asChild?: boolean }) {
+  const { setOpen } = useAlertDialogContext()
+  if (asChild) return withClick(children, () => setOpen(true))
   return (
-    <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />
-  )
-}
-
-function AlertDialogPortal({
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Portal>) {
-  return (
-    <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />
-  )
-}
-
-function AlertDialogOverlay({
-  className,
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Overlay>) {
-  return (
-    <AlertDialogPrimitive.Overlay
-      data-slot="alert-dialog-overlay"
-      className={cn(
-        "fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0",
-        className
-      )}
+    <button
+      type="button"
+      data-slot="alert-dialog-trigger"
       {...props}
-    />
+      onClick={(event) => {
+        props.onClick?.(event)
+        if (!event.defaultPrevented) setOpen(true)
+      }}
+    >
+      {children}
+    </button>
   )
+}
+
+/** Không còn dùng (antd tự portal) — giữ để import cũ không gãy. */
+function AlertDialogPortal({ children }: { children?: React.ReactNode }) {
+  return <>{children}</>
+}
+
+/** Không còn dùng (antd tự vẽ lớp phủ) — giữ để import cũ không gãy. */
+function AlertDialogOverlay(_props: React.ComponentProps<'div'>) {
+  return null
 }
 
 function AlertDialogContent({
   className,
-  size = "default",
+  size = 'default',
+  children,
+  style,
+  onOpenAutoFocus: _a,
+  onCloseAutoFocus: _b,
+  onEscapeKeyDown: _c,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Content> & {
-  size?: "default" | "sm"
+}: Omit<React.ComponentProps<'div'>, 'title'> & {
+  size?: 'default' | 'sm'
+  onOpenAutoFocus?: (event: Event) => void
+  onCloseAutoFocus?: (event: Event) => void
+  onEscapeKeyDown?: (event: KeyboardEvent) => void
 }) {
+  const { open, setOpen } = useAlertDialogContext()
   return (
-    <AlertDialogPortal>
-      <AlertDialogOverlay />
-      <AlertDialogPrimitive.Content
-        data-slot="alert-dialog-content"
-        data-size={size}
-        className={cn(
-          "group/alert-dialog-content fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-md border bg-background p-6 shadow-lg duration-200 data-[size=sm]:max-w-xs data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 data-[size=default]:sm:max-w-lg",
-          className
-        )}
-        {...props}
-      />
-    </AlertDialogPortal>
+    <ModalShell
+      open={open}
+      onClose={() => setOpen(false)}
+      className={className}
+      style={style}
+      role="alertdialog"
+      centered
+      showCloseButton={false}
+      maskClosable={false}
+      defaultWidth={size === 'sm' ? 340 : 416}
+      domAttrs={{ 'data-size': size, ...pickDomAttrs(props) }}
+      headerTypes={[AlertDialogHeader, AlertDialogTitle]}
+      footerTypes={[AlertDialogFooter]}
+    >
+      {children}
+    </ModalShell>
   )
 }
 
-function AlertDialogHeader({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AlertDialogHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
-    <div
-      data-slot="alert-dialog-header"
-      className={cn(
-        "grid grid-rows-[auto_1fr] place-items-center gap-1.5 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-6 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
-        className
-      )}
-      {...props}
-    />
+    <div data-slot="alert-dialog-header" className={cn('flex flex-col gap-1', className)} {...props} />
   )
 }
 
-function AlertDialogFooter({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AlertDialogFooter({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="alert-dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
-        className
-      )}
+      className={cn('lab-modal-footer flex flex-wrap items-center justify-end gap-2', className)}
       {...props}
     />
   )
 }
 
-function AlertDialogTitle({
-  className,
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
+function AlertDialogTitle({ className, id, ...props }: React.ComponentProps<'h2'>) {
+  const autoId = React.useId()
   return (
-    <AlertDialogPrimitive.Title
+    <h2
       data-slot="alert-dialog-title"
-      className={cn(
-        "text-lg font-semibold sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
-        className
-      )}
+      id={id ?? `${autoId}-title`}
+      ref={(el) => {
+        const dialog = el?.closest('[role="dialog"],[role="alertdialog"]')
+        if (el && dialog) dialog.setAttribute('aria-labelledby', el.id)
+      }}
+      className={cn('m-0 text-base leading-snug font-semibold', className)}
       {...props}
     />
   )
 }
 
-function AlertDialogDescription({
-  className,
-  ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Description>) {
+function AlertDialogDescription({ className, id, ...props }: React.ComponentProps<'p'>) {
+  const autoId = React.useId()
   return (
-    <AlertDialogPrimitive.Description
+    <p
       data-slot="alert-dialog-description"
-      className={cn("text-sm text-muted-foreground", className)}
+      id={id ?? `${autoId}-desc`}
+      ref={(el) => {
+        const dialog = el?.closest('[role="dialog"],[role="alertdialog"]')
+        if (el && dialog) dialog.setAttribute('aria-describedby', el.id)
+      }}
+      className={cn('text-muted-foreground m-0 text-sm font-normal', className)}
       {...props}
     />
   )
 }
 
-function AlertDialogMedia({
-  className,
-  ...props
-}: React.ComponentProps<"div">) {
+function AlertDialogMedia({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="alert-dialog-media"
       className={cn(
-        "mb-2 inline-flex size-16 items-center justify-center rounded-md bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-8",
-        className
+        'bg-muted mb-2 inline-flex size-12 items-center justify-center rounded-md',
+        className,
       )}
       {...props}
     />
   )
 }
 
+type ActionButtonProps = Omit<ButtonProps, 'variant' | 'size'> & {
+  /** Biến thể kiểu shadcn: `destructive` → nút đỏ (danger). */
+  variant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link'
+  size?: 'default' | 'sm' | 'lg' | 'xs' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg'
+  asChild?: boolean
+}
+
+/** Nút đồng ý: primary; `variant="destructive"` hoặc class `bg-destructive` → nút đỏ. */
 function AlertDialogAction({
   className,
-  variant = "default",
-  size = "default",
+  variant = 'default',
+  size,
+  asChild: _asChild,
+  onClick,
+  danger,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Action> &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+}: ActionButtonProps) {
+  const { setOpen } = useAlertDialogContext()
+  const destructive = danger || variant === 'destructive' || /\bbg-destructive\b/.test(className ?? '')
   return (
-    <Button variant={variant} size={size} asChild>
-      <AlertDialogPrimitive.Action
-        data-slot="alert-dialog-action"
-        className={cn(className)}
-        {...props}
-      />
-    </Button>
+    <AntButton
+      data-slot="alert-dialog-action"
+      type={variant === 'outline' || variant === 'secondary' ? 'default' : 'primary'}
+      danger={destructive}
+      size={size === 'sm' || size === 'xs' ? 'small' : size === 'lg' ? 'large' : undefined}
+      // Màu đỏ do antd lo — bỏ class màu cũ của shadcn để không đè token
+      className={destructive ? undefined : className}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) setOpen(false)
+      }}
+      {...props}
+    />
   )
 }
 
+/** Nút huỷ: Button antd mặc định, bấm là đóng hộp. */
 function AlertDialogCancel({
   className,
-  variant = "outline",
-  size = "default",
+  variant: _variant,
+  size,
+  asChild: _asChild,
+  onClick,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Cancel> &
-  Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+}: ActionButtonProps) {
+  const { setOpen } = useAlertDialogContext()
   return (
-    <Button variant={variant} size={size} asChild>
-      <AlertDialogPrimitive.Cancel
-        data-slot="alert-dialog-cancel"
-        className={cn(className)}
-        {...props}
-      />
-    </Button>
+    <AntButton
+      data-slot="alert-dialog-cancel"
+      size={size === 'sm' || size === 'xs' ? 'small' : size === 'lg' ? 'large' : undefined}
+      className={className}
+      onClick={(event) => {
+        onClick?.(event)
+        if (!event.defaultPrevented) setOpen(false)
+      }}
+      {...props}
+    />
   )
 }
 

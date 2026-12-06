@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
+import { Flex, Typography } from 'antd'
 import { ArrowLeft } from 'lucide-react'
 import { Link, useLocation } from 'react-router'
+import { Button } from '@/components/ui/button'
 import { findMenuItem } from '@/routes/menu'
 import { cn } from '@/lib/utils'
 
 /**
- * Tiêu đề trang: title 24/700 tracking chặt, badge cạnh title, dòng mô tả
- * hoặc `meta` (chip icon + text), nút hành động bên phải.
+ * Tiêu đề trang kiểu clinic-web (`.page-title` 22/700): nút quay lại, eyebrow, badge cạnh
+ * title, dòng mô tả hoặc `meta` (chip icon + text), nút hành động bên phải.
  */
 export function PageHeader({
   title,
@@ -41,37 +43,37 @@ export function PageHeader({
       : (back ?? (found && pathname !== found.item.path ? found.item.path : undefined))
   return (
     <div
-      className={cn(
-        // Dải tiêu đề trắng tràn viền ngay dưới thanh trên, gọn như Figma Medone.
-        'bg-card border-divider -mx-3 -mt-3 mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b px-3 py-2.5 sm:-mx-4 sm:-mt-4 sm:px-4',
-        className,
-      )}
+      className={cn('mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2', className)}
     >
       <div className="flex min-w-0 items-start gap-2">
         {backTo && (
-          <Link
-            to={backTo}
-            aria-label="Quay lại"
-            data-testid="page-back"
-            className="text-muted-foreground hover:bg-muted hover:text-foreground mt-0.5 -ml-1 flex size-8 shrink-0 items-center justify-center rounded-md"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-          </Link>
+          <Button asChild variant="ghost" size="icon-sm" className="shrink-0">
+            <Link to={backTo} aria-label="Quay lại" data-testid="page-back">
+              <ArrowLeft aria-hidden />
+            </Link>
+          </Button>
         )}
         <div className="min-w-0">
           {eyebrow && (
-            <p className="text-muted-foreground mb-1 text-[12px] font-semibold tracking-[0.06em] uppercase">
+            <Typography.Text
+              type="secondary"
+              className="mb-0.5 block text-[12px] font-semibold tracking-[0.06em] uppercase"
+            >
               {eyebrow}
-            </p>
+            </Typography.Text>
           )}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <h1 className="text-[20px] leading-7 font-semibold tracking-[-0.01em]">{title}</h1>
+          <Flex wrap align="center" gap="6px 12px">
+            <h1 className="page-title">{title}</h1>
             {badge}
-          </div>
+          </Flex>
           {description && (
-            <p className="text-muted-foreground mt-0.5 max-w-2xl text-[13px] leading-5">
+            <Typography.Paragraph
+              type="secondary"
+              className="mt-0.5 max-w-2xl text-[13px]"
+              style={{ marginBottom: 0 }}
+            >
               {description}
-            </p>
+            </Typography.Paragraph>
           )}
           {meta && (
             <div className="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
@@ -80,7 +82,11 @@ export function PageHeader({
           )}
         </div>
       </div>
-      {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      {actions && (
+        <Flex wrap align="center" gap={8} className="shrink-0">
+          {actions}
+        </Flex>
+      )}
     </div>
   )
 }

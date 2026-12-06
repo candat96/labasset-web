@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
+import { Flex } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 /**
- * Thanh nút dính đáy cho trang form: Huỷ (outline) + Lưu (primary) căn phải,
- * nền mờ + viền trên. `extra` đặt bên trái (ví dụ nút "Lưu nháp").
+ * Thanh nút dính đáy cho trang form: Huỷ (nút viền) + Lưu (nút chính antd, có spinner khi đang lưu)
+ * căn phải, nền thẻ + viền trên. `extra` đặt bên trái (ví dụ nút "Lưu nháp").
  */
 export function FormFooter({
   onCancel,
@@ -26,19 +27,21 @@ export function FormFooter({
   return (
     <div
       className={cn(
-        'bg-background/90 border-divider sticky bottom-0 z-10 -mx-1 mt-6 flex items-center justify-between gap-3 border-t px-1 py-3 backdrop-blur',
+        'bg-card border-divider sticky bottom-0 z-10 -mx-1 mt-6 flex items-center justify-between gap-3 border-t px-1 py-3',
         className,
       )}
     >
-      <div className="flex items-center gap-2">{extra}</div>
-      <div className="flex items-center gap-2">
+      <Flex align="center" gap={8}>
+        {extra}
+      </Flex>
+      <Flex align="center" gap={8}>
         <Button type="button" variant="outline" onClick={onCancel}>
           {cancelLabel ?? t('actions.cancel')}
         </Button>
-        <Button type="submit" disabled={submitting}>
+        <Button type="submit" disabled={submitting} loading={submitting}>
           {saveLabel ?? t('actions.save')}
         </Button>
-      </div>
+      </Flex>
     </div>
   )
 }

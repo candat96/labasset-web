@@ -1,17 +1,15 @@
 import { useId, useRef, useState } from 'react'
 import {
-  Camera,
-  FileText,
-  File as FileIcon,
-  Image as ImageIcon,
-  ImagePlus,
-  Upload,
-  Video,
-} from 'lucide-react'
+  CameraOutlined,
+  FileImageOutlined,
+  FileOutlined,
+  FilePdfOutlined,
+  InboxOutlined,
+  PictureOutlined,
+  VideoCameraOutlined,
+} from '@ant-design/icons'
+import { Button } from 'antd'
 import { cn } from '@/lib/utils'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Button } from '@/components/ui/button'
 import { uploadFile } from '@/api/files'
 import { messageFor } from '@/api/errors'
 /** Tệp vừa chọn, giữ lại để hiện tên/dung lượng/định dạng sau khi tải xong. */
@@ -19,10 +17,10 @@ type PickedFile = { name: string; size: number; type: string }
 
 /** Biểu tượng theo loại tệp: nhìn một cái biết ngay ảnh, video hay tài liệu. */
 function iconFor(type: string) {
-  if (type.startsWith('image/')) return ImageIcon
-  if (type.startsWith('video/')) return Video
-  if (type === 'application/pdf') return FileText
-  return FileIcon
+  if (type.startsWith('image/')) return FileImageOutlined
+  if (type.startsWith('video/')) return VideoCameraOutlined
+  if (type === 'application/pdf') return FilePdfOutlined
+  return FileOutlined
 }
 
 /** Dung lượng đọc được: 1,2 MB thay vì 1258291. */
@@ -67,35 +65,36 @@ export function FileField({
     <div className={cn('space-y-2', className)}>
       {compact ? (
         <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={disabled || busy}
+          size="small"
+          icon={capture ? <CameraOutlined aria-hidden /> : <PictureOutlined aria-hidden />}
+          loading={busy}
+          disabled={disabled}
           onClick={() => inputRef.current?.click()}
         >
-          {capture ? <Camera /> : <ImagePlus />}
           {busy ? 'Đang tải ảnh…' : label}
         </Button>
       ) : (
-        <Label htmlFor={id}>{label}</Label>
+        <label htmlFor={id} className="ui-form-label">
+          {label}
+        </label>
       )}
-      {/* Vùng chọn tệp tự vẽ: ô `input type=file` của trình duyệt luôn hiện
-          "Choose file / No file chosen" bằng tiếng Anh và hẹp bằng nội dung. */}
+      {/* Vùng chọn tệp tự vẽ theo dáng antd Upload.Dragger: ô `input type=file` của
+          trình duyệt luôn hiện "Choose file / No file chosen" bằng tiếng Anh. */}
       {!compact && (
         <button
           type="button"
           disabled={disabled || busy}
           onClick={() => inputRef.current?.click()}
-          className="border-border bg-card hover:bg-muted/40 flex w-full flex-col items-center justify-center gap-1 rounded-md border border-dashed px-4 py-6 text-center disabled:opacity-60"
+          className="ui-upload-drag"
         >
-          <Upload className="text-muted-foreground size-5" aria-hidden />
+          <InboxOutlined className="ui-upload-drag__icon" aria-hidden />
           <span className="text-sm font-semibold">Chọn tệp</span>
           <span className="text-muted-foreground text-xs">
             {busy ? 'Đang tải lên…' : 'Chưa chọn tệp nào'}
           </span>
         </button>
       )}
-      <Input
+      <input
         ref={inputRef}
         className="hidden"
         aria-label={label}
@@ -123,15 +122,15 @@ export function FileField({
       />
       {busy && <p role="status">Đang tải tệp…</p>}
       {error && (
-        <p role="alert" className="text-destructive">
+        <p role="alert" className="ui-form-explain m-0">
           {error}
         </p>
       )}
       {value && (
-        <div className="border-border bg-card flex items-center gap-2 rounded-md border px-3 py-2">
+        <div className="ui-upload-item">
           {(() => {
             const Icon = iconFor(picked?.type ?? '')
-            return <Icon className="text-muted-foreground size-4 shrink-0" aria-hidden />
+            return <Icon className="text-muted-foreground shrink-0" aria-hidden />
           })()}
           <span className="min-w-0 flex-1 truncate text-sm">{picked?.name ?? 'Đã tải tệp'}</span>
           {picked && (
@@ -141,9 +140,9 @@ export function FileField({
             </span>
           )}
           <Button
-            type="button"
-            size="sm"
-            variant="ghost"
+            type="text"
+            size="small"
+            danger
             disabled={disabled || busy}
             onClick={() => {
               onChange(null)

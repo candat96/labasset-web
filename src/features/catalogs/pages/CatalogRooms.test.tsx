@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders } from '@/test/utils'
+import { selectRoot } from '@/test/antd'
 import { Component } from './RoomsPage'
 
 const departments = [
@@ -114,7 +115,7 @@ it('tạo phòng: mã không bắt buộc, gửi đúng body (departmentId, buil
   })
   await userEvent.click(await screen.findByRole('button', { name: 'Thêm phòng' }))
   const dialog = within(screen.getByRole('dialog'))
-  expect(dialog.getByRole('combobox', { name: 'Khoa' })).toHaveTextContent('Dùng chung')
+  expect(selectRoot(dialog.getByRole('combobox', { name: 'Khoa' }))).toHaveTextContent('Dùng chung')
   expect(dialog.getByLabelText('Mã')).toHaveAttribute(
     'placeholder',
     'Để trống sẽ tự sinh (vd PH-0001)',

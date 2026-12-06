@@ -19,9 +19,13 @@ const base = {
   onLimitChange: vi.fn(),
 }
 
-it('shows skeleton while loading', () => {
-  renderWithProviders(<DataTable {...base} data={undefined} total={0} isLoading />)
-  expect(screen.getAllByRole('row', { busy: true }).length).toBe(10)
+it('shows a loading spinner over the table while loading', () => {
+  const { container } = renderWithProviders(
+    <DataTable {...base} data={undefined} total={0} isLoading />,
+  )
+  // antd Table `loading`: lớp Spin phủ bảng, báo bận cho trình đọc màn hình
+  expect(container.querySelector('.ant-spin-spinning[aria-busy="true"]')).toBeInTheDocument()
+  expect(screen.queryByText('Chưa có dữ liệu')).not.toBeInTheDocument()
 })
 
 it('shows error with retry', async () => {
@@ -75,7 +79,7 @@ it('hides a column via toggle and persists', async () => {
   )
   expect(screen.getByRole('columnheader', { name: 'Tên' })).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Cột' }))
-  await userEvent.click(await screen.findByRole('menuitemcheckbox', { name: 'Tên' }))
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'Tên' }))
   expect(screen.queryByRole('columnheader', { name: 'Tên' })).not.toBeInTheDocument()
   expect(JSON.parse(localStorage.getItem('labasset.table.t') ?? '{}')).toEqual({ name: false })
 })
@@ -96,9 +100,39 @@ it('labels columns from header when meta.label is missing and omits non-hideable
     />,
   )
   await userEvent.click(screen.getByRole('button', { name: 'Cột' }))
-  expect(await screen.findByRole('menuitemcheckbox', { name: 'Mã' })).toBeInTheDocument()
-  expect(screen.getByRole('menuitemcheckbox', { name: 'Tên' })).toBeInTheDocument()
-  expect(screen.queryByRole('menuitemcheckbox', { name: 'select' })).not.toBeInTheDocument()
+  expect(await screen.findByRole('checkbox', { name: 'Mã' })).toBeInTheDocument()
+  expect(screen.getByRole('checkbox', { name: 'Tên' })).toBeInTheDocument()
+  expect(screen.queryByRole('checkbox', { name: 'select' })).not.toBeInTheDocument()
+})
+
+it('sortable header is a named button and maps clicks to onSortChange', async () => {
+  const onSortChange = vi.fn()
+  renderWithProviders(
+    <DataTable
+      {...base}
+      onSortChange={onSortChange}
+      data={[{ id: '1', code: 'A', name: 'Khoa A' }]}
+      total={1}
+      isLoading={false}
+    />,
+  )
+  await userEvent.click(screen.getByRole('button', { name: 'Sắp xếp: Mã' }))
+  expect(onSortChange).toHaveBeenLastCalledWith('code', 'asc')
+})
+
+it('row click passes the original row', async () => {
+  const onRowClick = vi.fn()
+  renderWithProviders(
+    <DataTable
+      {...base}
+      onRowClick={onRowClick}
+      data={[{ id: '1', code: 'A', name: 'Khoa A' }]}
+      total={1}
+      isLoading={false}
+    />,
+  )
+  await userEvent.click(screen.getByText('Khoa A'))
+  expect(onRowClick).toHaveBeenCalledWith({ id: '1', code: 'A', name: 'Khoa A' })
 })
 
 it('ignores stored visibility for non-hideable columns', () => {

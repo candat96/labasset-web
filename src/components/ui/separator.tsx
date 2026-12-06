@@ -1,24 +1,27 @@
-"use client"
+import * as React from 'react'
+import { Divider } from 'antd'
+import { cn } from '@/lib/utils'
 
-import * as React from "react"
-import { cn } from "@/lib/utils"
-import { Separator as SeparatorPrimitive } from "radix-ui"
-
+/** Đường kẻ = antd Divider; mặc định không margin (Tailwind `my-*`/`mx-*` ở chỗ gọi thì giữ). */
 function Separator({
   className,
-  orientation = "horizontal",
+  orientation = 'horizontal',
   decorative = true,
+  style,
   ...props
-}: React.ComponentProps<typeof SeparatorPrimitive.Root>) {
+}: Omit<React.ComponentProps<'div'>, 'children'> & {
+  orientation?: 'horizontal' | 'vertical'
+  decorative?: boolean
+}) {
+  const hasMargin = /(^|\s)-?m[xytblrse]?-/.test(className ?? '')
   return (
-    <SeparatorPrimitive.Root
+    <Divider
       data-slot="separator"
-      decorative={decorative}
-      orientation={orientation}
-      className={cn(
-        "shrink-0 bg-border data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
-        className
-      )}
+      type={orientation}
+      role={decorative ? 'none' : 'separator'}
+      aria-orientation={decorative ? undefined : orientation}
+      className={cn(orientation === 'vertical' && 'h-full', className)}
+      style={{ ...(hasMargin ? null : { margin: 0 }), ...style }}
       {...props}
     />
   )

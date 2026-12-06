@@ -1,28 +1,40 @@
 import * as React from 'react'
-import { Progress as ProgressPrimitive } from 'radix-ui'
+import { Progress as AntProgress } from 'antd'
 import { cn } from '@/lib/utils'
 
-/** Thanh tiến trình shadcn — dùng cho điểm mảng / thanh điểm xếp hạng. */
+/**
+ * `bg-<màu>` của Tailwind → biến màu theme tương ứng (`var(--color-<màu>)`) cho strokeColor,
+ * để `indicatorClassName` cũ vẫn đổi được màu thanh.
+ */
+function strokeFrom(indicatorClassName?: string) {
+  const match = indicatorClassName?.match(/(?:^|\s)bg-([a-z0-9-]+)(?:\s|$)/)
+  return match ? `var(--color-${match[1]})` : undefined
+}
+
+/** Thanh tiến trình = antd Progress dạng line, không hiện số (điểm mảng / xếp hạng). */
 function Progress({
   className,
   value,
   indicatorClassName,
   ...props
-}: React.ComponentProps<typeof ProgressPrimitive.Root> & { indicatorClassName?: string }) {
+}: Omit<React.ComponentProps<'div'>, 'children'> & {
+  value?: number | null
+  indicatorClassName?: string
+}) {
   const safe = typeof value === 'number' ? Math.max(0, Math.min(100, value)) : 0
   return (
-    <ProgressPrimitive.Root
+    <AntProgress
       data-slot="progress"
-      className={cn('bg-surface-2 relative h-2 w-full overflow-hidden rounded-full', className)}
-      value={safe}
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={safe}
+      percent={safe}
+      showInfo={false}
+      strokeColor={strokeFrom(indicatorClassName)}
+      className={cn('ui-progress w-full', className)}
       {...props}
-    >
-      <ProgressPrimitive.Indicator
-        data-slot="progress-indicator"
-        className={cn('bg-primary h-full w-full flex-1 transition-all', indicatorClassName)}
-        style={{ transform: `translateX(-${100 - safe}%)` }}
-      />
-    </ProgressPrimitive.Root>
+    />
   )
 }
 

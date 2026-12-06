@@ -1,8 +1,9 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders, fakeSession } from '@/test/utils'
+import { typeDate } from '@/test/antd'
 import { useAuthStore } from '@/stores/auth.store'
 import { dayRangeToIso } from '@/lib/format/date-range'
 import {
@@ -154,8 +155,9 @@ it('lưu vật tư gửi chuỗi định mức và hiện nhãn vật tư đã c
   render('supplies')
   await userEvent.type((await screen.findAllByLabelText('Định mức/ngày'))[0]!, '1.5')
   await userEvent.click(screen.getByRole('combobox', { name: 'Thêm vật tư' }))
-  await userEvent.click(await screen.findByText('VT-2 — Hoá chất'))
-  expect(await screen.findByText('VT-2 — Hoá chất')).toBeVisible()
+  await userEvent.click(await screen.findByRole('option', { name: 'VT-2 — Hoá chất' }))
+  // Nhãn vật tư vừa thêm hiện trong bảng (danh sách antd đã đóng vẫn giữ dòng ẩn trong DOM)
+  expect(await screen.findByRole('cell', { name: 'VT-2 — Hoá chất' })).toBeVisible()
   await userEvent.click(screen.getByRole('button', { name: 'Lưu vật tư' }))
   await waitFor(() => expect(body).toHaveLength(2))
   expect(body[0]).toMatchObject({ supplyId: 's1', normQtyPerDay: '1.5' })
@@ -317,9 +319,7 @@ it('ghi bộ đếm kèm thời điểm và ghi chú', async () => {
   )
   render('counters')
   await userEvent.click(await screen.findByRole('button', { name: 'Ghi bộ đếm' }))
-  fireEvent.change(await screen.findByLabelText('Ghi lúc'), {
-    target: { value: '2026-09-20T10:00' },
-  })
+  await typeDate(await screen.findByLabelText('Ghi lúc'), '20/09/2026 10:00')
   await userEvent.type(screen.getByLabelText('Giờ chạy'), '120.5')
   await userEvent.type(screen.getByLabelText('Số test'), '10')
   await userEvent.type(screen.getByLabelText('Ghi chú'), 'Đầu ngày')
@@ -368,14 +368,14 @@ it('timeline lọc theo loại, khoảng ngày, phân trang và hiện tên ngư
   const now = new Date()
   const day = (n: number) =>
     `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(n).padStart(2, '0')}`
-  await userEvent.click(screen.getByRole('button', { name: 'Từ ngày' }))
-  await userEvent.click(await screen.findByRole('button', { name: /ngày 15 tháng/ }))
+  const dmy = (n: number) =>
+    `${String(n).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`
+  await typeDate(screen.getByRole('textbox', { name: 'Từ ngày' }), dmy(15))
   await waitFor(() => {
     const url = new URL(urls.at(-1) ?? '', 'http://x')
     expect(url.searchParams.get('from')).toBe(dayRangeToIso(day(15), undefined).from)
   })
-  await userEvent.click(screen.getByRole('button', { name: 'Đến ngày' }))
-  await userEvent.click(await screen.findByRole('button', { name: /ngày 20 tháng/ }))
+  await typeDate(screen.getByRole('textbox', { name: 'Đến ngày' }), dmy(20))
   await waitFor(() => {
     const url = new URL(urls.at(-1) ?? '', 'http://x')
     expect(url.searchParams.get('to')).toBe(dayRangeToIso(undefined, day(20)).to)

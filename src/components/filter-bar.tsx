@@ -1,14 +1,16 @@
 import type { ReactNode } from 'react'
-import { ChevronDown, X } from 'lucide-react'
+import { CloseOutlined, DownOutlined } from '@ant-design/icons'
+import { Button, Popover } from 'antd'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { InFilterFieldContext } from '@/components/filter-field-context'
 import { cn } from '@/lib/utils'
 
 export { useInFilterField } from '@/components/filter-field-context'
 
+/**
+ * Thanh lọc phía trên bảng: lưới các ô lọc (Select / DatePicker / AsyncSelect antd
+ * cùng cao), dưới là chip lọc nhanh, chip bộ lọc đang áp (bấm để gỡ) và "Xoá lọc".
+ */
 export function FilterBar({
   children,
   presets,
@@ -42,14 +44,14 @@ export function FilterBar({
                 key={filter.key}
                 type="button"
                 onClick={filter.onRemove}
-                className="bg-primary-soft text-secondary-foreground hover:bg-primary-soft/70 flex h-8 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-[13px] font-medium whitespace-nowrap transition-colors"
+                className="filter-chip"
               >
                 {filter.label}
-                <X className="size-3.5" aria-hidden />
+                <CloseOutlined style={{ fontSize: 11 }} aria-hidden />
               </button>
             ))}
             {onClear && (
-              <Button type="button" variant="ghost" size="sm" onClick={onClear}>
+              <Button type="link" size="small" onClick={onClear}>
                 {t('clearFilters')}
               </Button>
             )}
@@ -60,6 +62,7 @@ export function FilterBar({
     </div>
   )
 }
+
 export function FilterField({
   label,
   children,
@@ -72,28 +75,18 @@ export function FilterField({
   return (
     <InFilterFieldContext.Provider value={true}>
       <div
-        className={cn(
-          // Mọi kiểu ô trong thanh lọc (Select, MultiSelect, AsyncSelect, DatePicker)
-          // phải CÙNG cao 44 — trước đây Select bị ép h-9 còn các ô khác h-11, nên
-          // nhãn của chúng lệch nhau một bậc trên cùng một hàng.
-          'min-w-0',
-          '[&_[data-slot=select-trigger]]:h-11 [&_[data-slot=select-trigger]]:w-full',
-          '[&_[data-slot=popover-trigger]]:w-full',
-          '[&_button]:h-11 [&_button]:w-full [&_input]:h-11 [&_input]:w-full',
-          '[&>div]:space-y-0',
-          className,
-        )}
+        // Mọi kiểu ô trong thanh lọc (Select, MultiSelect, AsyncSelect, DatePicker)
+        // là ô antd cùng `controlHeight` và rộng hết ô lưới (mục `.filter-field`
+        // trong global.css), nên nhãn trên cùng một hàng luôn thẳng nhau.
+        className={cn('filter-field min-w-0 [&>div]:space-y-0', className)}
         data-filter-label={label}
       >
-        <Label className="flex min-w-0 flex-col items-stretch font-medium">
-          <span
-            data-slot="filter-title"
-            className="text-muted-foreground mb-2 block h-5 truncate text-[13px] leading-5 font-medium"
-          >
+        <label className="flex min-w-0 flex-col items-stretch">
+          <span data-slot="filter-title" className="filter-field-title">
             {label}
           </span>
           {children}
-        </Label>
+        </label>
       </div>
     </InFilterFieldContext.Provider>
   )
@@ -102,24 +95,25 @@ export function FilterField({
 export function MoreFilters({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')
   return (
-    <Popover>
-      <PopoverTrigger asChild>
-        <Button
-          type="button"
-          variant="outline"
-          data-slot="more-filters"
-          className="h-11 w-full justify-between font-normal"
-        >
-          {t('moreFilters')}
-          <ChevronDown className="size-4" aria-hidden />
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="grid w-80 gap-2">
-        {children}
-      </PopoverContent>
+    <Popover
+      trigger="click"
+      placement="bottomLeft"
+      arrow={false}
+      content={<div className="grid w-80 gap-2">{children}</div>}
+    >
+      <Button
+        data-slot="more-filters"
+        className="w-full"
+        style={{ justifyContent: 'space-between' }}
+        icon={<DownOutlined aria-hidden />}
+        iconPosition="end"
+      >
+        {t('moreFilters')}
+      </Button>
     </Popover>
   )
 }
+
 export function FilterPreset({
   active,
   children,
@@ -130,19 +124,14 @@ export function FilterPreset({
   onClick: () => void
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
+    <Button
+      size="small"
+      shape="round"
+      type={active ? 'primary' : 'default'}
       aria-pressed={active}
-      className={cn(
-        'h-8 rounded-full px-3.5 text-[13px] font-medium whitespace-nowrap transition-colors',
-        active
-          ? 'bg-primary-soft text-secondary-foreground'
-          : // Nền trắng + viền: nếu dùng `--muted` thì chip chìm hẳn vào nền xám của trang.
-            'border-border bg-card text-muted-foreground hover:text-foreground border',
-      )}
+      onClick={onClick}
     >
       {children}
-    </button>
+    </Button>
   )
 }
