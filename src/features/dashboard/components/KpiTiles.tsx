@@ -90,7 +90,10 @@ function Tile({ kpi }: { kpi: DashboardKpi }) {
         >
           {display(kpi)}
         </span>
-        <span className="text-foreground/75 block truncate text-[14px] font-medium">
+        <span
+          title={kpi.title}
+          className="text-foreground/75 line-clamp-2 block text-[13px] leading-[18px] font-medium"
+        >
           {kpi.title}
         </span>
       </span>

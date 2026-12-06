@@ -34,7 +34,8 @@ export function FormFooter({
       <Flex align="center" gap={8}>
         {extra}
       </Flex>
-      <Flex align="center" gap={8}>
+      {/* ml-auto: antd Flex rỗng (không có `extra`) không render → nhóm nút vẫn căn phải. */}
+      <Flex align="center" gap={8} className="ml-auto">
         <Button type="button" variant="outline" onClick={onCancel}>
           {cancelLabel ?? t('actions.cancel')}
         </Button>

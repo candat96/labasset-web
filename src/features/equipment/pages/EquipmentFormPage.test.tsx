@@ -272,8 +272,8 @@ it('render đủ nhóm trường trong SectionCard, lưới 3 cột và nút qua
     expect(screen.getByLabelText(label)).toBeInTheDocument()
   for (const label of ['Điện áp', 'Công suất', 'Kích thước', 'Khối lượng', 'Nhiệt độ môi trường'])
     expect(screen.getByLabelText(label)).toBeInTheDocument()
-  // nút quay lại dạng tròn ở dải tiêu đề
-  expect(screen.getByRole('button', { name: 'Quay lại' })).toHaveClass('rounded-full')
+  // chỉ một nút quay lại — do PageHeader tự thêm (link), không còn nút tròn thứ hai bên phải
+  expect(screen.queryByRole('button', { name: 'Quay lại' })).toBeNull()
 })
 
 it('nguyên giá phải là chuỗi số nguyên', async () => {

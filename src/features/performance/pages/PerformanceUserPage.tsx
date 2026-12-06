@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router'
+import { useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import {
-  ArrowLeft,
   BarChart3,
   ClipboardList,
   Clock,
@@ -144,14 +143,7 @@ export function Component() {
             {person.inactive && <PageMeta>{t('user.inactive')}</PageMeta>}
           </>
         }
-        actions={
-          <Button asChild variant="outline" size="sm">
-            <Link to="/performance">
-              <ArrowLeft aria-hidden />
-              {t('user.back')}
-            </Link>
-          </Button>
-        }
+        back="/performance"
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

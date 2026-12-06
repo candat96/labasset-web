@@ -50,6 +50,12 @@ export function Component() {
       }),
     staleTime: 300_000,
   })
+  // API chỉ trả tháng có phiếu — đủ 6 cột (tháng trống = 0) để trục thời gian liền mạch.
+  const repairSeries = Array.from({ length: 6 }, (_, i) => {
+    const key = formatDate(subMonths(new Date(), 5 - i), 'yyyy-MM')
+    const row = (repairMonths.data?.groups ?? []).find((g) => g.label.slice(0, 7) === key)
+    return { name: key, value: row?.tickets ?? 0 }
+  })
   const hospitalName = useUiStore((s) => s.hospitalName)
   const today = format(new Date(), 'EEEE, dd/MM/yyyy', { locale: vi })
   // Cảnh báo kho: các chỉ số stock.* đếm được (bỏ giá trị tồn tính bằng tiền).
@@ -97,12 +103,7 @@ export function Component() {
               <SectionCard title="Sửa chữa 6 tháng" description="Số phiếu mở theo tháng">
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={(repairMonths.data?.groups ?? []).map((row) => ({
-                        name: row.label,
-                        value: row.tickets,
-                      }))}
-                    >
+                    <BarChart data={repairSeries}>
                       <CartesianGrid stroke="var(--color-divider)" vertical={false} />
                       <XAxis
                         dataKey="name"

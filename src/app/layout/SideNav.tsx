@@ -41,7 +41,7 @@ const GROUP_ICON: Record<string, LucideIcon> = {
 }
 
 const COLLAPSE_KEY = 'side-nav-collapsed'
-export const SIDER_WIDTH = 248
+export const SIDER_WIDTH = 264
 export const SIDER_COLLAPSED_WIDTH = 64
 
 export function useVisibleGroups(): MenuGroup[] {

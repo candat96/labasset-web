@@ -14,7 +14,23 @@ export default defineConfig(({ mode }) => {
     plugins: [react(), tailwindcss()],
     resolve: { alias: { '@': path.resolve(__dirname, 'src') } },
     server: { port: 2905, proxy },
-    build: { sourcemap: false },
+    build: {
+      sourcemap: false,
+      // Tách thư viện ít thay đổi ra chunk riêng: deploy code app không làm
+      // trình duyệt tải lại cả ~1MB antd/react đã cache.
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return
+            if (/[\\/]node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/.test(id))
+              return 'vendor-react'
+            if (/[\\/]node_modules[\\/](antd|@ant-design|rc-[^\\/]+|@rc-component)[\\/]/.test(id))
+              return 'vendor-antd'
+            if (/[\\/]node_modules[\\/](dayjs|@tanstack)[\\/]/.test(id)) return 'vendor-misc'
+          },
+        },
+      },
+    },
     test: {
       environment: 'jsdom',
       pool: 'forks',
