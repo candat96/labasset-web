@@ -11,14 +11,14 @@ export function Brand({ compact = false }: { compact?: boolean }) {
       aria-label="MedOne — trang chủ"
       style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, color: 'inherit' }}
     >
-      {/* `?v=2` giống favicon và trang đăng nhập: thiếu nó thì trình duyệt đã cache
-          logo LabAsset cũ sẽ hiện mãi dù file trên server đã là MedOne. */}
+      {/* Logo tách nền (PNG trong suốt, cắt sát hình khối) — không còn ô vuông nền trắng. */}
       <img
-        src="/brand/logo-64.png?v=2"
+        src="/brand/mark-64.png"
+        srcSet="/brand/mark-64.png 1x, /brand/mark-128.png 2x"
         alt=""
-        width={32}
-        height={32}
-        style={{ borderRadius: 8, flexShrink: 0 }}
+        width={34}
+        height={34}
+        style={{ flexShrink: 0, objectFit: 'contain' }}
       />
       {!compact && (
         <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0, lineHeight: 1.25 }}>
