@@ -277,6 +277,14 @@
   scrollbar-gutter: stable;
 }
 
+/* Mục cuối của Timeline: antd giữ min-height 48px cho nội dung → khoảng trống lớn ở đáy thẻ */
+.ant-timeline .ant-timeline-item-last {
+  padding-bottom: 0;
+}
+.ant-timeline .ant-timeline-item-last > .ant-timeline-item-content {
+  min-height: 0;
+}
+
 /* Ô nhập bị khoá (chỉ xem): chữ vẫn đen để đọc rõ */
 .ant-input[disabled],
 .ant-input-disabled,
@@ -420,12 +428,6 @@ textarea.ant-input[disabled] {
     vertical-align: middle;
     white-space: nowrap;
     border-bottom: 1px solid var(--c-border);
-  }
-  .ui-table > thead > tr:first-child > th:first-child {
-    border-start-start-radius: 16px;
-  }
-  .ui-table > thead > tr:first-child > th:last-child {
-    border-start-end-radius: 16px;
   }
   .ui-table > tbody > tr > td,
   .ui-table > tfoot > tr > td {

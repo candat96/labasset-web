@@ -119,12 +119,14 @@ export function Component() {
           <form className="min-w-0 space-y-5" noValidate onSubmit={form.handleSubmit(submit)}>
             <fieldset disabled={!!createdId.current || form.formState.isSubmitting}>
               <SectionCard title={t('form.info')}>
-                <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {/* Máy (ô chính) rộng 2/3 cạnh khoa báo hỏng; mô tả cả hàng; mã lỗi · mức khẩn
+                    (gợi ý SLA ngay dưới) · công tắc ngừng máy cùng một hàng, thẳng hàng ô nhập. */}
+                <div className="grid items-start gap-5 md:grid-cols-2 lg:grid-cols-3">
                   <FormField
                     control={form.control}
                     name="equipmentId"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className={canPickDept ? 'md:col-span-2' : 'col-span-full'}>
                         <FormLabel required>{t('form.equipment')}</FormLabel>
                         <AsyncSelect
                           label={t('form.equipment')}
@@ -139,40 +141,6 @@ export function Component() {
                         <FormMessage />
                       </FormItem>
                     )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem className="col-span-full">
-                        <FormLabel required>{t('form.description')}</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <TextField control={form.control} name="errorCode" label={t('form.errorCode')} />
-                  <SelectField
-                    control={form.control}
-                    name="severity"
-                    label={t('form.severity')}
-                    required
-                    options={REPAIR_SEVERITIES.map((item) => ({
-                      value: item,
-                      label: faultSeverityMap[item]?.label ?? item,
-                    }))}
-                  />
-                  <p className="text-muted-foreground text-[13px] col-span-full">
-                    {Number.isFinite(slaHours)
-                      ? t('form.sla', { hours: slaHours })
-                      : t('form.slaHint')}
-                  </p>
-                  <SwitchField
-                    control={form.control}
-                    name="equipmentDown"
-                    label={t('form.equipmentDown')}
                   />
                   {canPickDept && (
                     <FormField
@@ -193,6 +161,44 @@ export function Component() {
                       )}
                     />
                   )}
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem className="col-span-full">
+                        <FormLabel required>{t('form.description')}</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <TextField control={form.control} name="errorCode" label={t('form.errorCode')} />
+                  <div>
+                    <SelectField
+                      control={form.control}
+                      name="severity"
+                      label={t('form.severity')}
+                      required
+                      options={REPAIR_SEVERITIES.map((item) => ({
+                        value: item,
+                        label: faultSeverityMap[item]?.label ?? item,
+                      }))}
+                    />
+                    <p className="text-muted-foreground mt-1.5 text-[13px]">
+                      {Number.isFinite(slaHours)
+                        ? t('form.sla', { hours: slaHours })
+                        : t('form.slaHint')}
+                    </p>
+                  </div>
+                  <div className="md:pt-7">
+                    <SwitchField
+                      control={form.control}
+                      name="equipmentDown"
+                      label={t('form.equipmentDown')}
+                    />
+                  </div>
                 </div>
               </SectionCard>
             </fieldset>

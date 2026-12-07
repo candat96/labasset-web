@@ -3,7 +3,7 @@ import { ArrowRight, Printer, Search } from 'lucide-react'
 import { PageHeader } from '@/components/page/PageHeader'
 import { SectionCard } from '@/components/page/SectionCard'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Input as AntInput } from 'antd'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 import { GUIDE, GUIDE_META, type GuideBlock, type GuideSection } from '../guide.vi'
@@ -185,19 +185,14 @@ export function Component() {
       />
       <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] print:block">
         <aside className="print:hidden lg:sticky lg:top-[72px] lg:self-start">
-          <div className="relative mb-3">
-            <Search
-              className="text-subtle pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2"
-              aria-hidden
-            />
-            <Input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Tìm trong hướng dẫn…"
-              className="pl-9"
-              aria-label="Tìm trong hướng dẫn"
-            />
-          </div>
+          <AntInput
+            className="mb-3"
+            prefix={<Search className="text-subtle size-4" aria-hidden />}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder="Tìm trong hướng dẫn…"
+            aria-label="Tìm trong hướng dẫn"
+          />
           <nav aria-label="Mục lục" className="max-h-[calc(100vh-180px)] overflow-y-auto pr-1">
             <ul className="space-y-0.5">
               {filtered.map((s) => (

@@ -1079,127 +1079,135 @@ export function Component() {
           />
         }
       />
-      {row.returnReason && (
-        <Alert>
-          <AlertTitle>{t('returnReason')}</AlertTitle>
-          <AlertDescription>{row.returnReason}</AlertDescription>
-        </Alert>
-      )}
-      {per?.notes && (
-        <Alert>
-          <AlertTitle>{t('periodNotes', { defaultValue: 'Ghi chú của kỳ' })}</AlertTitle>
-          <AlertDescription className="whitespace-pre-line">{per.notes}</AlertDescription>
-        </Alert>
-      )}
-      <SectionCard
-        title={t('linesTab')}
-        description={per?.name}
-        flush
-        footer={
-          <div className="text-muted-foreground flex justify-end gap-3 text-sm">
-            {t('totalMoney')}:<strong className="tabular-nums">{formatVnd(total.toFixed())}</strong>
-          </div>
-        }
-        actions={
-          canEditLines ? (
-            <div className="flex flex-wrap items-center gap-2">
-              {dirtyCount > 0 && (
-                <span className="text-warning text-[12.5px]">
-                  {t('unsavedCount', {
-                    n: dirtyCount,
-                    defaultValue: '{{n}} dòng chưa lưu',
-                  })}
-                </span>
-              )}
-              <Button
-                size="sm"
-                variant={dirtyCount ? 'default' : 'outline'}
-                disabled={!dirtyCount || saving}
-                onClick={() => void saveAll()}
-              >
-                <Save /> {t('save', { defaultValue: 'Lưu' })}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => void addLine()}>
-                <Plus /> {t('addLine')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
-                <Upload /> {t('importExcel')}
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => void suggestAll()}>
-                <Sparkles /> {t('suggestAll')}
-              </Button>
+      <div className="space-y-5">
+        {row.returnReason && (
+          <Alert>
+            <AlertTitle>{t('returnReason')}</AlertTitle>
+            <AlertDescription>{row.returnReason}</AlertDescription>
+          </Alert>
+        )}
+        {per?.notes && (
+          <Alert>
+            <AlertTitle>{t('periodNotes', { defaultValue: 'Ghi chú của kỳ' })}</AlertTitle>
+            <AlertDescription className="whitespace-pre-line">{per.notes}</AlertDescription>
+          </Alert>
+        )}
+        <SectionCard
+          title={t('linesTab')}
+          description={per?.name}
+          flush
+          footer={
+            <div className="text-muted-foreground flex justify-end gap-3 text-sm">
+              {t('totalMoney')}:
+              <strong className="tabular-nums">{formatVnd(total.toFixed())}</strong>
             </div>
-          ) : undefined
-        }
-      >
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="sticky left-0 bg-card">
-                  {t('itemType')} / {t('supplyName')}
-                </TableHead>
-                <TableHead>{t('unit')}</TableHead>
-                <TableHead className="text-right">{t('qty')}</TableHead>
-                <TableHead className="text-right">{t('unitPriceEst')}</TableHead>
-                <TableHead className="text-right">{t('amount')}</TableHead>
-                <TableHead>{t('reason')}</TableHead>
-                <TableHead>{t('priority')}</TableHead>
-                <TableHead>{t('suggest')}</TableHead>
-                {showStaffCells && (
-                  <TableHead>
-                    {t('qtyApproved')} / {t('approverNote')}
-                  </TableHead>
+          }
+          actions={
+            canEditLines ? (
+              <div className="flex flex-wrap items-center gap-2">
+                {dirtyCount > 0 && (
+                  <span className="text-warning text-[12.5px]">
+                    {t('unsavedCount', {
+                      n: dirtyCount,
+                      defaultValue: '{{n}} dòng chưa lưu',
+                    })}
+                  </span>
                 )}
-                <TableHead></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {lines.map((line) => (
-                <LineRow
-                  key={line.id}
-                  line={line}
-                  buckets={buckets}
-                  editable={editableHeader}
-                  staffEditable={showStaffCells}
-                  periodKind={per?.kind ?? 'annual'}
-                  departmentId={row.departmentId ?? ''}
-                  onDataChanged={invalidate}
-                  onStage={stage}
-                />
-              ))}
-              {pendings.map((pending) => (
-                <PendingLineRow
-                  key={pending.key}
-                  pending={pending}
-                  requestId={row.id}
-                  buckets={buckets}
-                  onChange={(next) =>
-                    setPendings((rows) => rows.map((p) => (p.key === next.key ? next : p)))
-                  }
-                  onCreated={() => {
-                    setPendings((rows) => rows.filter((p) => p.key !== pending.key))
-                    invalidate()
-                  }}
-                  onDiscard={() => setPendings((rows) => rows.filter((p) => p.key !== pending.key))}
-                />
-              ))}
-              {lines.length === 0 && pendings.length === 0 && (
+                <Button
+                  size="sm"
+                  variant={dirtyCount ? 'default' : 'outline'}
+                  disabled={!dirtyCount || saving}
+                  onClick={() => void saveAll()}
+                >
+                  <Save /> {t('save', { defaultValue: 'Lưu' })}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => void addLine()}>
+                  <Plus /> {t('addLine')}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => setImportOpen(true)}>
+                  <Upload /> {t('importExcel')}
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => void suggestAll()}>
+                  <Sparkles /> {t('suggestAll')}
+                </Button>
+              </div>
+            ) : undefined
+          }
+        >
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
                 <TableRow>
-                  <TableCell colSpan={10} className="text-muted-foreground text-center text-sm">
-                    {t('noLines', { defaultValue: 'Chưa có dòng nào — bấm "Thêm dòng"' })}
-                  </TableCell>
+                  <TableHead className="sticky left-0 bg-card">
+                    {t('itemType')} / {t('supplyName')}
+                  </TableHead>
+                  <TableHead>{t('unit')}</TableHead>
+                  <TableHead className="text-right">{t('qty')}</TableHead>
+                  <TableHead className="text-right">{t('unitPriceEst')}</TableHead>
+                  <TableHead className="text-right">{t('amount')}</TableHead>
+                  <TableHead>{t('reason')}</TableHead>
+                  <TableHead>{t('priority')}</TableHead>
+                  <TableHead>{t('suggest')}</TableHead>
+                  {showStaffCells && (
+                    <TableHead>
+                      {t('qtyApproved')} / {t('approverNote')}
+                    </TableHead>
+                  )}
+                  <TableHead></TableHead>
                 </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
-      </SectionCard>
-      <DocumentSigningCard
-        docType="demand.proposal"
-        id={row.id}
-        slots={DOC_DEFAULT_SLOTS['demand.proposal']}
-      />
+              </TableHeader>
+              <TableBody>
+                {lines.map((line) => (
+                  <LineRow
+                    key={line.id}
+                    line={line}
+                    buckets={buckets}
+                    editable={editableHeader}
+                    staffEditable={showStaffCells}
+                    periodKind={per?.kind ?? 'annual'}
+                    departmentId={row.departmentId ?? ''}
+                    onDataChanged={invalidate}
+                    onStage={stage}
+                  />
+                ))}
+                {pendings.map((pending) => (
+                  <PendingLineRow
+                    key={pending.key}
+                    pending={pending}
+                    requestId={row.id}
+                    buckets={buckets}
+                    onChange={(next) =>
+                      setPendings((rows) => rows.map((p) => (p.key === next.key ? next : p)))
+                    }
+                    onCreated={() => {
+                      setPendings((rows) => rows.filter((p) => p.key !== pending.key))
+                      invalidate()
+                    }}
+                    onDiscard={() =>
+                      setPendings((rows) => rows.filter((p) => p.key !== pending.key))
+                    }
+                  />
+                ))}
+                {lines.length === 0 && pendings.length === 0 && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={10}
+                      className="text-muted-foreground py-8 text-center text-sm"
+                    >
+                      {t('noLines', { defaultValue: 'Chưa có dòng nào — bấm "Thêm dòng"' })}
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </SectionCard>
+        <DocumentSigningCard
+          docType="demand.proposal"
+          id={row.id}
+          slots={DOC_DEFAULT_SLOTS['demand.proposal']}
+        />
+      </div>
       <ImportExcelDialog
         open={importOpen}
         onOpenChange={setImportOpen}

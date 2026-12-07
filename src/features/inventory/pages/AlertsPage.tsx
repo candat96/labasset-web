@@ -1,5 +1,6 @@
 import { alertSeverityLabels, enumLabel } from '@/lib/enum-labels'
 import { useMemo } from 'react'
+import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
 import { toast } from '@/lib/toast'
@@ -21,6 +22,7 @@ import { formatDateTime } from '@/lib/format/date'
 import { useCan } from '@/app/guards/useCan'
 import { STAFF } from '@/routes/roles'
 import { messageFor } from '@/api/errors'
+import { useWarehouseNames } from '@/api/lookups'
 import { listAlerts, resolveAlert } from '../api'
 import { useTranslation } from 'react-i18next'
 
@@ -29,10 +31,13 @@ type AlertRow = {
   type: string
   message?: string
   supplyId?: string
-  supplyName?: string
-  warehouseName?: string
-  lotNo?: string
-  severity?: string
+  supplyName?: string | null
+  warehouseId?: string | null
+  warehouseName?: string | null
+  lotNo?: string | null
+  /** API hiện trả `level`; `severity` giữ cho dữ liệu cũ. */
+  level?: string | null
+  severity?: string | null
   createdAt?: string
   resolvedAt?: string | null
 }
@@ -56,6 +61,12 @@ export function Component() {
       }),
     placeholderData: (p) => p,
   })
+  const warehouseNames = useWarehouseNames()
+  const rows = (list.data as { items?: AlertRow[] } | undefined)?.items
+  // API chỉ trả id vật tư/lô (tên đã nằm trong thông điệp) → chỉ hiện cột khi có dữ liệu,
+  // tránh hai cột trống suốt bảng.
+  const hasSupplyNames = !!rows?.some((r) => r.supplyName)
+  const hasLotNos = !!rows?.some((r) => r.lotNo)
   const columns = useMemo<ColumnDef<AlertRow>[]>(
     () => [
       {
@@ -63,18 +74,58 @@ export function Component() {
         header: t('type'),
         cell: ({ row }) => <StatusBadge value={row.original.type} map={alertTypeMap} />,
       },
-      { accessorKey: 'supplyName', header: t('supply') },
-      { accessorKey: 'warehouseName', header: t('warehouse') },
-      { accessorKey: 'lotNo', header: t('lot') },
+      ...(hasSupplyNames
+        ? [
+            {
+              accessorKey: 'supplyName',
+              header: t('supply'),
+              cell: ({ row }) => row.original.supplyName ?? '—',
+            } satisfies ColumnDef<AlertRow>,
+          ]
+        : []),
       {
-        accessorKey: 'severity',
-        header: t('severity'),
-        cell: ({ row }) => enumLabel(alertSeverityLabels, row.original.severity),
+        id: 'warehouseName',
+        header: t('warehouse'),
+        cell: ({ row }) =>
+          row.original.warehouseName ??
+          (row.original.warehouseId ? warehouseNames.get(row.original.warehouseId) : undefined) ??
+          '—',
       },
-      { accessorKey: 'message', header: t('message') },
+      ...(hasLotNos
+        ? [
+            {
+              accessorKey: 'lotNo',
+              header: t('lot'),
+              cell: ({ row }) => row.original.lotNo ?? '—',
+            } satisfies ColumnDef<AlertRow>,
+          ]
+        : []),
+      {
+        id: 'severity',
+        header: t('severity'),
+        cell: ({ row }) =>
+          enumLabel(alertSeverityLabels, row.original.level ?? row.original.severity ?? undefined),
+      },
+      {
+        accessorKey: 'message',
+        header: t('message'),
+        meta: { label: t('message'), className: 'min-w-[320px] whitespace-normal' },
+        cell: ({ row }) =>
+          row.original.supplyId ? (
+            <Link
+              className="text-foreground hover:text-primary"
+              to={`/supplies/${row.original.supplyId}`}
+            >
+              {row.original.message ?? '—'}
+            </Link>
+          ) : (
+            (row.original.message ?? '—')
+          ),
+      },
       {
         accessorKey: 'createdAt',
         header: t('createdAt'),
+        meta: { label: t('createdAt'), className: 'whitespace-nowrap' },
         cell: ({ getValue }) => formatDateTime(getValue<string | undefined>()),
       },
       {
@@ -100,7 +151,7 @@ export function Component() {
           ) : null,
       },
     ],
-    [canWrite, qc, t],
+    [canWrite, qc, t, warehouseNames, hasSupplyNames, hasLotNos],
   )
   const activeFilters = [
     ...(table.params.filters.type
@@ -165,7 +216,7 @@ export function Component() {
         <DataTable
           tableId="stock-alerts"
           columns={columns}
-          data={(list.data as { items?: AlertRow[] } | undefined)?.items}
+          data={rows}
           total={(list.data as { total?: number } | undefined)?.total ?? 0}
           params={table.params}
           onPageChange={table.setPage}

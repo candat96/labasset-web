@@ -216,6 +216,27 @@ export function Component() {
                 </FilterPreset>
               </>
             }
+            // "Lọc thêm" nằm cạnh chip lọc nhanh (không chiếm một ô lưới riêng, lệch nhãn);
+            // chỉ hiện khi có bộ lọc phụ để chọn.
+            actions={
+              canListUsers && (
+                <MoreFilters>
+                  <FilterField label={t('filterAssignee')}>
+                    <AsyncSelect
+                      label={t('filterAssignee')}
+                      placeholder={t('assignee')}
+                      queryKey="staff-users"
+                      loadOptions={staffUserOptions}
+                      value={f.assigneeId === 'me' ? null : (f.assigneeId ?? null)}
+                      clearable
+                      onChange={(value) =>
+                        table.setFilter('assigneeId', typeof value === 'string' ? value : undefined)
+                      }
+                    />
+                  </FilterField>
+                </MoreFilters>
+              )
+            }
             onClear={Object.values(f).some(Boolean) ? table.reset : undefined}
           >
             <FilterField label={t('status')}>
@@ -278,23 +299,6 @@ export function Component() {
                 onChange={(value) => table.setFilter('to', value)}
               />
             </FilterField>
-            <MoreFilters>
-              {canListUsers && (
-                <FilterField label={t('filterAssignee')}>
-                  <AsyncSelect
-                    label={t('filterAssignee')}
-                    placeholder={t('assignee')}
-                    queryKey="staff-users"
-                    loadOptions={staffUserOptions}
-                    value={f.assigneeId === 'me' ? null : (f.assigneeId ?? null)}
-                    clearable
-                    onChange={(value) =>
-                      table.setFilter('assigneeId', typeof value === 'string' ? value : undefined)
-                    }
-                  />
-                </FilterField>
-              )}
-            </MoreFilters>
           </FilterBar>
         }
       />

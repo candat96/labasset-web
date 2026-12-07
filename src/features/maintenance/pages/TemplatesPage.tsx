@@ -32,18 +32,32 @@ export function Component() {
         accessorKey: 'name',
         header: t('name'),
         cell: ({ row }) => (
-          <Link className="text-primary" to={`/maintenance/templates/${row.original.id}/edit`}>
+          <Link
+            className="text-primary hover:text-primary/80 font-medium"
+            to={`/maintenance/templates/${row.original.id}/edit`}
+            onClick={(event) => event.stopPropagation()}
+          >
             {row.original.name}
           </Link>
         ),
       },
-      { accessorKey: 'model', header: 'Model' },
+      {
+        accessorKey: 'model',
+        header: t('model', { defaultValue: 'Model' }),
+        cell: ({ row }) => row.original.model || '—',
+      },
       {
         id: 'items',
         header: t('itemCount'),
+        meta: { label: t('itemCount'), align: 'right' },
         cell: ({ row }) => row.original.items.length,
       },
-      { accessorKey: 'version', header: 'Version' },
+      {
+        accessorKey: 'version',
+        header: t('version', { defaultValue: 'Phiên bản' }),
+        meta: { label: t('version', { defaultValue: 'Phiên bản' }), align: 'right' },
+        cell: ({ row }) => `v${row.original.version}`,
+      },
       {
         accessorKey: 'isActive',
         header: t('status'),

@@ -138,9 +138,12 @@ export function Component() {
 
   const columns = useMemo<ColumnDef<Record<string, unknown>>[]>(() => {
     const defs = view.data?.columns ?? selected?.columns ?? []
+    // Cột số/tiền/phần trăm căn phải cho dễ so hàng.
+    const numeric = new Set<ReportColumn['type']>(['money', 'number', 'percent'])
     return defs.map((col) => ({
       accessorKey: col.key,
       header: col.title,
+      meta: { label: col.title, align: numeric.has(col.type) ? ('right' as const) : undefined },
       cell: ({ getValue }) => formatCell(col.type, getValue()),
     }))
   }, [selected?.columns, view.data?.columns])

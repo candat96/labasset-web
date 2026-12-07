@@ -1,7 +1,7 @@
 import { Clock3, PanelLeftClose, Search, SquarePen, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Input as AntInput } from 'antd'
 import { Skeleton } from '@/components/ui/skeleton'
 import { formatRelative } from '@/lib/format/date'
 import { cn } from '@/lib/utils'
@@ -68,18 +68,13 @@ export function ConversationSidebar({
         )}
       </header>
       <div className="px-3 pb-2">
-        <div className="relative">
-          <Search
-            className="text-subtle pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2"
-            aria-hidden
-          />
-          <Input
-            className="bg-card h-8 pl-8 text-[13px]"
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            placeholder={t('searchConversations')}
-          />
-        </div>
+        <AntInput
+          className="bg-card h-8 text-[13px]"
+          prefix={<Search className="text-subtle size-3.5" aria-hidden />}
+          value={search}
+          onChange={(event) => onSearch(event.target.value)}
+          placeholder={t('searchConversations')}
+        />
       </div>
       <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto px-2 pb-3">
         {loading &&

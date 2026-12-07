@@ -124,7 +124,11 @@ export const theme: ThemeConfig = {
       rowSelectedBg: palette.brandTint,
       rowSelectedHoverBg: palette.brandTint,
       headerSplitColor: 'transparent',
+      // Bảng luôn nằm sát mép trong thẻ (thẻ đã bo góc) — đầu bảng bo 16px trông lệch.
+      headerBorderRadius: 0,
     },
+    // Ô chọn vuông bo nhẹ: radius SM 8 trên ô 16px thành hình tròn, trông như radio.
+    Checkbox: { borderRadiusSM: 4 },
     Button: { primaryShadow: 'none', defaultShadow: 'none', fontWeight: 600 },
     Card: { headerFontSize: 16, fontWeightStrong: 700 },
     Descriptions: { labelColor: palette.mutedFg, titleColor: palette.fg },

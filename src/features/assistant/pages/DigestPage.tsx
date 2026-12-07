@@ -4,10 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { Markdown } from '../components/MessageBubble'
 import { PageHeader } from '@/components/page/PageHeader'
 import { SectionCard } from '@/components/page/SectionCard'
+import { EmptyState } from '@/components/page/EmptyState'
+import { ErrorState } from '@/components/page/ErrorState'
+import { Skeleton } from '@/components/ui/skeleton'
+import { CalendarRange } from 'lucide-react'
 import { DatePicker } from '@/components/date-picker'
 import { Label } from '@/components/ui/label'
 import { getWeeklyDigest } from '../api'
-import { isApiError, messageFor } from '@/api/errors'
+import { isApiError } from '@/api/errors'
 
 function startOfIsoWeek(date = new Date()) {
   const copy = new Date(date)
@@ -36,21 +40,30 @@ export function Component() {
             onChange={(value) => value && setWeekStart(value)}
           />
         </div>
-        {digest.isPending && <p role="status">{t('digestLoading')}</p>}
-        {digest.error && (
-          <p role="alert" className="text-destructive">
-            {isApiError(digest.error) && digest.error.code === 'AI_DIGEST_NOT_FOUND'
-              ? t('digestEmpty')
-              : messageFor(digest.error)}
-          </p>
+        {digest.isPending && (
+          <div role="status" aria-label={t('digestLoading')} className="space-y-2">
+            <Skeleton className="h-16" />
+            <Skeleton className="h-40" />
+          </div>
         )}
+        {digest.error &&
+          (isApiError(digest.error) && digest.error.code === 'AI_DIGEST_NOT_FOUND' ? (
+            // Chưa có tóm tắt cho tuần đã chọn là trạng thái rỗng, không phải lỗi.
+            <div className="border-divider rounded-md border border-dashed">
+              <EmptyState icon={CalendarRange} title={t('digestEmpty')} />
+            </div>
+          ) : (
+            <div role="alert">
+              <ErrorState error={digest.error} onRetry={() => void digest.refetch()} />
+            </div>
+          ))}
         {digest.data && (
           <>
-            <ul className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-5 text-sm">
+            <ul className="m-0 mb-4 grid list-none gap-2 p-0 text-sm sm:grid-cols-2 lg:grid-cols-5">
               {Object.entries(stats).map(([key, value]) => (
                 <li key={key} className="bg-surface-2 rounded-md p-3">
                   <div className="text-muted-foreground">{key}</div>
-                  <div className="font-medium">{String(value)}</div>
+                  <div className="text-[18px] font-semibold tabular-nums">{String(value)}</div>
                 </li>
               ))}
             </ul>

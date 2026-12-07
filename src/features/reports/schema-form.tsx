@@ -22,6 +22,7 @@ import {
 } from '@/components/form/fields'
 import { Form } from '@/components/ui/form'
 import i18n from '@/lib/i18n'
+import { listPeriods } from '@/features/procurement/api'
 import type { JsonObjectSchema, JsonSchemaProperty, ReportParamValues } from './api'
 
 export type SchemaFieldKind = 'date' | 'uuid' | 'enum' | 'boolean' | 'number' | 'string'
@@ -55,6 +56,21 @@ const DEFAULT_LABEL_KEYS: Record<string, string> = {
   minAbsDiff: 'paramMinAbsDiff',
 }
 
+/**
+ * Nhãn dự phòng cho tham số registry chưa có khoá i18n lẫn `title` — tránh hiện khoá thô
+ * kiểu "groupId" trên form.
+ */
+const FALLBACK_LABELS: Record<string, string> = {
+  groupId: 'Nhóm vật tư',
+  periodId: 'Kỳ dự trù',
+  start: 'Mốc đầu kỳ',
+  type: 'Loại kỳ',
+  withinDays: 'Trong vòng (ngày)',
+}
+
+/** Tham số ngày mà schema API chỉ khai `type: string` (không có `format: date`). */
+const DATE_PARAM_NAMES = new Set(['from', 'to', 'start'])
+
 const ENUM_LABEL_KEYS: Record<string, string> = {
   active: 'enumActive',
   broken: 'enumBroken',
@@ -65,7 +81,15 @@ const ENUM_LABEL_KEYS: Record<string, string> = {
   month: 'enumByMonth',
 }
 
-const XREF_KEYS = ['departmentId', 'warehouseId', 'equipmentId', 'supplyId', 'sessionId'] as const
+const XREF_KEYS = [
+  'departmentId',
+  'warehouseId',
+  'equipmentId',
+  'supplyId',
+  'sessionId',
+  'groupId',
+  'periodId',
+] as const
 
 async function sessionOptions(q: string): Promise<Reference[]> {
   const result = await unwrapAs<{ items?: { id: string; code?: string; name?: string }[] }>(
@@ -78,12 +102,29 @@ async function sessionOptions(q: string): Promise<Reference[]> {
   }))
 }
 
+async function demandPeriodOptions(q: string): Promise<Reference[]> {
+  // API kỳ dự trù chưa có tìm kiếm `q` → lọc phía web trên 50 kỳ gần nhất.
+  const result = await listPeriods({ page: 1, limit: 50 })
+  const needle = q.trim().toLowerCase()
+  return (result.items ?? [])
+    .map((row) => ({ id: row.id, code: row.code ?? row.id, name: row.name ?? row.code ?? row.id }))
+    .filter(
+      (row) =>
+        !needle ||
+        row.code.toLowerCase().includes(needle) ||
+        row.name.toLowerCase().includes(needle),
+    )
+}
+
 const REF_LOADERS: Record<string, (q: string) => Promise<Reference[]>> = {
   departmentId: departmentOptions,
   warehouseId: (q) => catalogOptions('warehouses', q),
   equipmentId: equipmentOptions,
   supplyId: supplyOptions,
   sessionId: sessionOptions,
+  // Chỉ báo cáo vòng quay tồn kho dùng `groupId` — là nhóm vật tư.
+  groupId: (q) => catalogOptions('supply-groups', q),
+  periodId: demandPeriodOptions,
 }
 
 export function last30DayRange() {
@@ -93,8 +134,11 @@ export function last30DayRange() {
   }
 }
 
-export function fieldKind(property: JsonSchemaProperty): SchemaFieldKind {
+export function fieldKind(property: JsonSchemaProperty, name?: string): SchemaFieldKind {
   if (property.format === 'date') return 'date'
+  if (name && DATE_PARAM_NAMES.has(name) && property.type === 'string' && !property.enum) {
+    return 'date'
+  }
   if (property.format === 'uuid' || property['x-ref']) return 'uuid'
   if (property.enum && property.enum.length > 0) return 'enum'
   if (property.type === 'boolean') return 'boolean'
@@ -109,7 +153,7 @@ export function schemaProperties(schema: JsonObjectSchema): [string, JsonSchemaP
 export function fieldLabel(name: string, property: JsonSchemaProperty): string {
   const key = DEFAULT_LABEL_KEYS[name]
   if (property.title) return property.title
-  return key ? i18n.t(`reports:${key}`) : name
+  return key ? i18n.t(`reports:${key}`) : (FALLBACK_LABELS[name] ?? name)
 }
 
 function enumLabelKey(value: string): string | undefined {
@@ -130,7 +174,7 @@ export function defaultParamsFromSchema(schema: JsonObjectSchema): ReportParamVa
       values[name] = property.default
       continue
     }
-    const kind = fieldKind(property)
+    const kind = fieldKind(property, name)
     if (name === 'from') values.from = range.from
     else if (name === 'to') values.to = range.to
     else if (kind === 'boolean') values[name] = false
@@ -188,7 +232,7 @@ export function SchemaField({
 }) {
   const { t } = useTranslation('reports')
   const label = fieldLabel(name, property)
-  const kind = fieldKind(property)
+  const kind = fieldKind(property, name)
   const path = name as FieldPath<ReportParamValues>
   if (kind === 'date') return <DateField control={control} name={path} label={label} />
   if (kind === 'boolean') return <SwitchField control={control} name={path} label={label} />

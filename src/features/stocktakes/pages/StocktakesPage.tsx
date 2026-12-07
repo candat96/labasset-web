@@ -94,7 +94,11 @@ export function Component() {
           </Link>
         ),
       },
-      { accessorKey: 'name', header: t('name') },
+      {
+        accessorKey: 'name',
+        header: t('name'),
+        meta: { label: t('name'), className: 'min-w-[240px]' },
+      },
       {
         accessorKey: 'type',
         header: t('type'),

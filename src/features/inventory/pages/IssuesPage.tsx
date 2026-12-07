@@ -23,6 +23,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { StatusBadge } from '@/components/status-badge'
+import { StatusBadge as BaseStatusBadge } from '@/components/page/StatusBadge'
 import { stockDocStatusMap } from '@/lib/status-maps'
 import { FormDialog } from '@/components/form/FormDialog'
 import { SelectField } from '@/components/form/fields'
@@ -156,6 +157,7 @@ export function Component() {
       {
         id: 'lines',
         header: t('lineCount'),
+        meta: { label: t('lineCount'), align: 'right' },
         cell: ({ row }) => {
           const r = row.original as { items?: unknown[]; itemCount?: number }
           const n = r.itemCount ?? r.items?.length
@@ -170,7 +172,11 @@ export function Component() {
       {
         id: 'fefo',
         header: 'FEFO',
-        cell: ({ row }) => (row.original.fefoWarning ? '⚠' : ''),
+        meta: { label: 'FEFO' },
+        cell: ({ row }) =>
+          row.original.fefoWarning ? (
+            <BaseStatusBadge status="warning" label={t('fefoWarning')} />
+          ) : null,
       },
       {
         id: 'post',
@@ -336,6 +342,8 @@ export function Component() {
       >
         <DataTable
           tableId="stock-issues"
+          // API danh sách chưa trả số dòng → ẩn mặc định (vẫn bật lại được ở menu Cột).
+          initialVisibility={{ lines: false }}
           columns={columns}
           data={list.data?.items}
           total={list.data?.total ?? 0}

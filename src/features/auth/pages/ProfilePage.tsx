@@ -1,35 +1,69 @@
 import { useTranslation } from 'react-i18next'
-import { Card, CardContent } from '@/components/ui/card'
+import { Link } from 'react-router'
+import { KeyRound, MonitorSmartphone } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { PageHeader } from '@/components/page/PageHeader'
+import { SectionCard } from '@/components/page/SectionCard'
+import { DataList } from '@/components/page/DataList'
+import { StatusBadge } from '@/components/page/StatusBadge'
 import { useAuthStore } from '@/stores/auth.store'
 
 export function Component() {
   const { t } = useTranslation('auth')
   const user = useAuthStore((s) => s.user)
   if (!user) return null
-  const rows: [string, string][] = [
-    [t('profile.username'), user.username],
-    [t('profile.fullName'), user.fullName],
-    [t('profile.email'), user.email ?? '—'],
-    [t('profile.phone'), user.phone ?? '—'],
-    [t('profile.roles'), user.roles.map((r) => t(`roles.${r}`, { defaultValue: r })).join(', ')],
-    [t('profile.otp'), user.otpEnabled ? t('profile.otpOn') : t('profile.otpOff')],
-  ]
   return (
     <>
-      <PageHeader title={t('profile.title')} />
-      <Card className="max-w-lg">
-        <CardContent>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            {rows.map(([k, v]) => (
-              <div key={k} className="contents">
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd>{v}</dd>
-              </div>
-            ))}
-          </dl>
-        </CardContent>
-      </Card>
+      <PageHeader
+        title={t('profile.title')}
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/sessions">
+                <MonitorSmartphone aria-hidden /> {t('sessions.title')}
+              </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to="/change-password">
+                <KeyRound aria-hidden /> {t('change.title')}
+              </Link>
+            </Button>
+          </>
+        }
+      />
+      <SectionCard className="max-w-3xl">
+        <DataList
+          columns={2}
+          items={[
+            { label: t('profile.username'), value: user.username },
+            { label: t('profile.fullName'), value: user.fullName },
+            { label: t('profile.email'), value: user.email },
+            { label: t('profile.phone'), value: user.phone },
+            {
+              label: t('profile.roles'),
+              value: (
+                <span className="inline-flex flex-wrap gap-1.5">
+                  {user.roles.map((r) => (
+                    <Badge key={r} variant="secondary">
+                      {t(`roles.${r}`, { defaultValue: r })}
+                    </Badge>
+                  ))}
+                </span>
+              ),
+            },
+            {
+              label: t('profile.otp'),
+              value: (
+                <StatusBadge
+                  status={user.otpEnabled ? 'success' : 'muted'}
+                  label={user.otpEnabled ? t('profile.otpOn') : t('profile.otpOff')}
+                />
+              ),
+            },
+          ]}
+        />
+      </SectionCard>
     </>
   )
 }

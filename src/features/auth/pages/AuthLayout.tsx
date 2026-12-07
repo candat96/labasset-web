@@ -60,13 +60,13 @@ export function Component() {
         </p>
       </div>
       {/* Phải: form card, căn giữa */}
-      <div className="flex flex-1 items-center justify-center p-6">
-        <div className="w-full max-w-[400px] space-y-6">
+      <div className="flex flex-1 items-center justify-center px-4 py-8 sm:p-6">
+        <div className="w-full max-w-[400px] space-y-5 sm:space-y-6">
           <div className="flex items-center justify-center gap-2.5 lg:hidden">
             <img
               src="/brand/medone-logo.png?v=2"
               alt="MedOne"
-              className="h-28 w-40 rounded-md bg-white object-contain"
+              className="h-20 w-32 object-contain sm:h-24 sm:w-36"
             />
           </div>
           <Outlet />

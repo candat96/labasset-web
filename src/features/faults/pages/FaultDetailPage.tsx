@@ -62,6 +62,9 @@ function StepImage({ fileId }: { fileId: string }) {
   )
 }
 
+/** Bỏ emoji đầu nhãn (vd "👍 Hữu ích") — nút đã có icon lucide cùng nghĩa. */
+const plain = (label: string) => label.replace(/^\p{Extended_Pictographic}️?\s*/u, '')
+
 function FaultBody({ row }: { row: FaultDetail }) {
   const { t } = useTranslation('faults')
   const steps = row.steps.slice().sort((a, b) => a.order - b.order)
@@ -321,7 +324,8 @@ export function Component() {
                     disabled={feedback.isPending}
                     onClick={() => feedback.mutate(true)}
                   >
-                    {t('detail.helpful')}
+                    <ThumbsUp className="text-success" aria-hidden />
+                    {plain(t('detail.helpful'))}
                   </Button>
                   <Button
                     size="sm"
@@ -329,7 +333,8 @@ export function Component() {
                     disabled={feedback.isPending}
                     onClick={() => feedback.mutate(false)}
                   >
-                    {t('detail.notHelpful')}
+                    <ThumbsDown className="text-destructive" aria-hidden />
+                    {plain(t('detail.notHelpful'))}
                   </Button>
                 </div>
               </>

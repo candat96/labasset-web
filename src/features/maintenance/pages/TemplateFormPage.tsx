@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { DetailSkeleton } from '@/components/page/DetailSkeleton'
 import { useEffect } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -200,7 +201,7 @@ export function Component() {
           </SectionCard>
           <SectionCard
             title={t('items')}
-            description={t('itemCount', { n: items.fields.length })}
+            description={t('itemCountN', { defaultValue: '{{n}} mục', n: items.fields.length })}
             actions={
               <Button
                 type="button"
@@ -225,49 +226,56 @@ export function Component() {
             <ol className="space-y-3">
               {items.fields.map((field, index) => (
                 <li key={field.id} className="border-divider space-y-3 rounded-md border p-4">
-                  <div className="flex justify-between">
-                    <p className="font-medium">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold">
                       {t('item')} {index + 1}
                     </p>
-                    <div className="flex gap-1">
+                    <div className="flex items-center gap-1">
+                      {/* Lên/Xuống: nút icon (tên đọc màn hình giữ nguyên) thay nút chữ. */}
                       <Button
                         type="button"
-                        size="sm"
+                        size="icon-sm"
                         variant="ghost"
+                        aria-label={t('moveUp')}
+                        title={t('moveUp')}
                         disabled={index === 0}
                         onClick={() => items.move(index, index - 1)}
                       >
-                        {t('moveUp')}
+                        <ArrowUp aria-hidden />
                       </Button>
                       <Button
                         type="button"
-                        size="sm"
+                        size="icon-sm"
                         variant="ghost"
+                        aria-label={t('moveDown')}
+                        title={t('moveDown')}
                         disabled={index === items.fields.length - 1}
                         onClick={() => items.move(index, index + 1)}
                       >
-                        {t('moveDown')}
+                        <ArrowDown aria-hidden />
                       </Button>
                       <DeleteIconButton onClick={() => items.remove(index)} />
                     </div>
                   </div>
-                  <TextField
-                    control={form.control}
-                    name={`items.${index}.label`}
-                    label={t('itemLabel')}
-                  />
-                  <SelectField
-                    control={form.control}
-                    name={`items.${index}.type`}
-                    label={t('itemType')}
-                    options={[
-                      { value: 'check', label: t('optionCheck') },
-                      { value: 'measure', label: t('optionMeasure') },
-                      { value: 'text', label: t('optionText') },
-                    ]}
-                  />
+                  <div className="grid gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                    <TextField
+                      control={form.control}
+                      name={`items.${index}.label`}
+                      label={t('itemLabel')}
+                    />
+                    <SelectField
+                      control={form.control}
+                      name={`items.${index}.type`}
+                      label={t('itemType')}
+                      options={[
+                        { value: 'check', label: t('optionCheck') },
+                        { value: 'measure', label: t('optionMeasure') },
+                        { value: 'text', label: t('optionText') },
+                      ]}
+                    />
+                  </div>
                   {form.watch(`items.${index}.type`) === 'measure' && (
-                    <>
+                    <div className="grid gap-4 sm:grid-cols-3">
                       <TextField
                         control={form.control}
                         name={`items.${index}.unit`}
@@ -275,7 +283,7 @@ export function Component() {
                       />
                       <NumberField control={form.control} name={`items.${index}.min`} label="Min" />
                       <NumberField control={form.control} name={`items.${index}.max`} label="Max" />
-                    </>
+                    </div>
                   )}
                   <SwitchField
                     control={form.control}

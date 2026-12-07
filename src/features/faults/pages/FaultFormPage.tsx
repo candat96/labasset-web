@@ -14,6 +14,8 @@ import { FormFooter } from '@/components/page/FormFooter'
 import { ErrorState } from '@/components/page/ErrorState'
 import { DeleteIconButton } from '@/components/icon-action'
 import { Button } from '@/components/ui/button'
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
+import { ArrowDown, ArrowUp } from 'lucide-react'
 import { Form } from '@/components/ui/form'
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form'
 import { TextField, NumberField, SelectField } from '@/components/form/fields'
@@ -254,20 +256,19 @@ export function Component() {
                 render={({ field }) => (
                   <FormItem className="col-span-full">
                     <FormLabel>{t('form.scope')}</FormLabel>
-                    <div className="flex flex-wrap gap-4">
+                    <RadioGroup
+                      name={field.name}
+                      value={field.value}
+                      onValueChange={field.onChange}
+                      orientation="horizontal"
+                      className="flex flex-wrap gap-x-6 gap-y-2"
+                    >
                       {(['model', 'group', 'all'] as const).map((value) => (
-                        <label key={value} className="flex items-center gap-2 text-sm">
-                          <input
-                            type="radio"
-                            name={field.name}
-                            value={value}
-                            checked={field.value === value}
-                            onChange={() => field.onChange(value)}
-                          />
+                        <RadioGroupItem key={value} value={value}>
                           {t(`scope.${value}`)}
-                        </label>
+                        </RadioGroupItem>
                       ))}
-                    </div>
+                    </RadioGroup>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -291,8 +292,8 @@ export function Component() {
                 queryKey="manufacturers"
                 slug="manufacturers"
               />
-              <TextField control={form.control} name="errorCode" label={t('form.errorCode')} />
               <TextField control={form.control} name="title" label={t('form.title')} />
+              <TextField control={form.control} name="errorCode" label={t('form.errorCode')} />
               <SelectField
                 control={form.control}
                 name="severity"
@@ -344,29 +345,39 @@ export function Component() {
             </div>
           </SectionCard>
           <SectionCard title={t('form.steps')}>
-            <ol className="space-y-4">
+            {steps.fields.length === 0 && (
+              <p className="text-muted-foreground text-[13px]">
+                {t('form.noSteps', { defaultValue: 'Chưa có bước xử lý nào.' })}
+              </p>
+            )}
+            <ol className="m-0 list-none space-y-4 p-0">
               {steps.fields.map((field, index) => (
                 <li key={field.id} className="border-divider space-y-3 rounded-md border p-4">
-                  <div className="flex items-center justify-between">
-                    <p className="font-medium">{t('form.step', { n: index + 1 })}</p>
-                    <div className="flex gap-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold">{t('form.step', { n: index + 1 })}</p>
+                    <div className="flex items-center gap-1">
+                      {/* Lên/Xuống: nút icon (tên đọc màn hình giữ nguyên) — giống checklist mẫu. */}
                       <Button
                         type="button"
-                        size="sm"
+                        size="icon-sm"
                         variant="ghost"
+                        aria-label={t('form.up')}
+                        title={t('form.up')}
                         disabled={index === 0}
                         onClick={() => steps.move(index, index - 1)}
                       >
-                        {t('form.up')}
+                        <ArrowUp aria-hidden />
                       </Button>
                       <Button
                         type="button"
-                        size="sm"
+                        size="icon-sm"
                         variant="ghost"
+                        aria-label={t('form.down')}
+                        title={t('form.down')}
                         disabled={index === steps.fields.length - 1}
                         onClick={() => steps.move(index, index + 1)}
                       >
-                        {t('form.down')}
+                        <ArrowDown aria-hidden />
                       </Button>
                       <DeleteIconButton onClick={() => steps.remove(index)} />
                     </div>
@@ -376,16 +387,18 @@ export function Component() {
                     name={`steps.${index}.instruction`}
                     label={t('form.instruction')}
                   />
-                  <TextField
-                    control={form.control}
-                    name={`steps.${index}.expectedResult`}
-                    label={t('form.expectedResult')}
-                  />
-                  <TextField
-                    control={form.control}
-                    name={`steps.${index}.cautions`}
-                    label={t('form.cautions')}
-                  />
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <TextField
+                      control={form.control}
+                      name={`steps.${index}.expectedResult`}
+                      label={t('form.expectedResult')}
+                    />
+                    <TextField
+                      control={form.control}
+                      name={`steps.${index}.cautions`}
+                      label={t('form.cautions')}
+                    />
+                  </div>
                   <FormField
                     control={form.control}
                     name={`steps.${index}.imageFileId`}
@@ -407,7 +420,7 @@ export function Component() {
             </ol>
             <Button
               type="button"
-              className="mt-3"
+              className="mt-4"
               variant="outline"
               onClick={() =>
                 steps.append({
@@ -423,59 +436,71 @@ export function Component() {
             </Button>
           </SectionCard>
           <SectionCard title={t('form.parts')}>
-            <ul className="mt-4 space-y-4">
+            {parts.fields.length === 0 && (
+              <p className="text-muted-foreground text-[13px]">
+                {t('form.noParts', { defaultValue: 'Chưa có linh kiện/vật tư nào.' })}
+              </p>
+            )}
+            <ul className="m-0 list-none space-y-4 p-0">
               {parts.fields.map((field, index) => (
                 <li key={field.id} className="border-divider space-y-3 rounded-md border p-4">
-                  <div className="flex justify-end">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold">
+                      {t('form.partN', { defaultValue: 'Linh kiện {{n}}', n: index + 1 })}
+                    </p>
                     <DeleteIconButton onClick={() => parts.remove(index)} />
                   </div>
-                  <TextField
-                    control={form.control}
-                    name={`parts.${index}.name`}
-                    label={t('form.partName')}
-                  />
-                  <NumberField
-                    control={form.control}
-                    name={`parts.${index}.quantity`}
-                    label={t('form.quantity')}
-                    min={1}
-                    step={1}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`parts.${index}.supplyId`}
-                    render={({ field: f }) => (
-                      <FormItem>
-                        <AsyncSelect
-                          label={t('form.supply')}
-                          queryKey="supplies"
-                          loadOptions={supplyOptions}
-                          value={f.value}
-                          onChange={f.onChange}
-                          clearable
-                        />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name={`parts.${index}.componentTypeId`}
-                    render={({ field: f }) => (
-                      <FormItem>
-                        <AsyncSelect
-                          label={t('form.componentType')}
-                          queryKey="component-types"
-                          loadOptions={(q) => catalogOptions('component-types', q)}
-                          resolveOption={(id) => resolveCatalogItem('component-types', id)}
-                          value={f.value}
-                          onChange={f.onChange}
-                          clearable
-                        />
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                  <div className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,1fr)]">
+                    <TextField
+                      control={form.control}
+                      name={`parts.${index}.name`}
+                      label={t('form.partName')}
+                    />
+                    <NumberField
+                      control={form.control}
+                      name={`parts.${index}.quantity`}
+                      label={t('form.quantity')}
+                      min={1}
+                      step={1}
+                    />
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <FormField
+                      control={form.control}
+                      name={`parts.${index}.supplyId`}
+                      render={({ field: f }) => (
+                        <FormItem>
+                          <AsyncSelect
+                            label={t('form.supply')}
+                            queryKey="supplies"
+                            loadOptions={supplyOptions}
+                            value={f.value}
+                            onChange={f.onChange}
+                            clearable
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name={`parts.${index}.componentTypeId`}
+                      render={({ field: f }) => (
+                        <FormItem>
+                          <AsyncSelect
+                            label={t('form.componentType')}
+                            queryKey="component-types"
+                            loadOptions={(q) => catalogOptions('component-types', q)}
+                            resolveOption={(id) => resolveCatalogItem('component-types', id)}
+                            value={f.value}
+                            onChange={f.onChange}
+                            clearable
+                          />
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
                   <TextField
                     control={form.control}
                     name={`parts.${index}.note`}
@@ -486,7 +511,7 @@ export function Component() {
             </ul>
             <Button
               type="button"
-              className="mt-3"
+              className="mt-4"
               variant="outline"
               onClick={() =>
                 parts.append({

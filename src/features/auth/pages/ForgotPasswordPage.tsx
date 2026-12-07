@@ -38,12 +38,14 @@ export function Component() {
       })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('forgot.title')}</CardTitle>
-        <CardDescription>{t('forgot.desc')}</CardDescription>
+    <Card className="shadow-pop gap-5 py-7">
+      <CardHeader className="px-7">
+        <CardTitle className="text-[24px] font-bold tracking-[-0.02em]">
+          {t('forgot.title')}
+        </CardTitle>
+        <CardDescription className="text-[13.5px]">{t('forgot.desc')}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-7">
         {sent ? (
           <Alert>
             <AlertDescription>{t('forgot.sent')}</AlertDescription>
@@ -69,7 +71,8 @@ export function Component() {
               <FormRootError form={form} />
               <Button
                 type="submit"
-                className="w-full"
+                size="lg"
+                className="w-full font-semibold"
                 disabled={forgot.isPending || mode.isPending}
               >
                 {forgot.isPending && <Loader2 className="animate-spin" aria-hidden />}

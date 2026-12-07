@@ -35,12 +35,43 @@
   gap: 0.375rem;
 }
 
+/* Nút toolbar theo kiểu antd `Button` mặc định (nền trắng, viền mảnh); chỉ nút
+   chế độ xem đang chọn (Tháng/Tuần) tô màu brand — tránh dải nút xanh đậm nặng nề. */
 .calendar-shell .fc .fc-button {
+  background-color: var(--card);
+  border-color: var(--border);
   border-radius: var(--radius-sm);
   box-shadow: none;
+  color: var(--foreground);
   font-weight: 500;
-  padding: 0.375rem 0.75rem;
+  line-height: 1.25rem;
+  padding: 0.3125rem 0.75rem;
   text-transform: none;
+}
+
+.calendar-shell .fc .fc-button:not(:disabled):hover {
+  background-color: var(--card);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.calendar-shell .fc .fc-button-primary:not(:disabled).fc-button-active,
+.calendar-shell .fc .fc-button-primary:not(:disabled):active {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.calendar-shell .fc .fc-button:disabled {
+  background-color: var(--muted);
+  border-color: var(--border);
+  color: var(--muted-foreground);
+  opacity: 0.6;
+}
+
+.calendar-shell .fc .fc-button .fc-icon {
+  font-size: 1.125rem;
+  vertical-align: -0.1875rem;
 }
 
 .calendar-shell .fc .fc-button:focus {
@@ -74,6 +105,12 @@
   padding: 1px 6px;
 }
 
+/* FullCalendar tô chữ `.fc-event-main` bằng --fc-event-text-color (trắng) — để chữ
+   ăn theo màu `*-fg` của từng loại bên dưới, không thì chữ trắng trên nền nhạt. */
+.calendar-shell .fc .fc-event .fc-event-main {
+  color: inherit;
+}
+
 .calendar-shell .fc .fc-daygrid-event .fc-event-title {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -83,7 +120,7 @@
 .calendar-shell .fc .fc-event-type-maintenance {
   background-color: var(--primary-soft);
   border-color: var(--primary);
-  color: var(--info-fg);
+  color: var(--primary);
 }
 
 .calendar-shell .fc .fc-event-type-calibration {
@@ -100,7 +137,7 @@
 
 .calendar-shell .fc .fc-daygrid-more-link {
   border-radius: var(--radius-sm);
-  color: var(--info-fg);
+  color: var(--primary);
   font-weight: 600;
   padding: 1px 6px;
 }

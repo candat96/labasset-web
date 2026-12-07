@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ExternalLink } from 'lucide-react'
+import { Badge } from '@/components/ui/badge'
 import { enumLabel } from '@/lib/enum-labels'
 import { AsyncSelect } from '@/components/form/async-select'
 import { DatePicker } from '@/components/date-picker'
@@ -30,6 +31,29 @@ import { auditEntityPath } from '@/lib/audit-entity'
 import { useAuditLogs, useAuditUsers } from '../hooks'
 import { searchAuditUsers } from '../api'
 import type { AuditLog } from '../types'
+
+/** Màu nhãn hành động: tạo/duyệt xanh, sửa xanh dương, xoá/từ chối đỏ, còn lại xám. */
+const ACTION_TONE: Record<string, 'success' | 'info' | 'danger' | 'warning' | 'neutral'> = {
+  create: 'success',
+  approve: 'success',
+  approve_bulk: 'success',
+  dept_approve: 'success',
+  complete: 'success',
+  finish: 'success',
+  activate: 'success',
+  publish: 'success',
+  update: 'info',
+  update_item: 'info',
+  status: 'info',
+  assign: 'info',
+  reassign: 'info',
+  delete: 'danger',
+  reject: 'danger',
+  deactivate: 'danger',
+  cancel: 'warning',
+  reset_password: 'warning',
+  'reset-password': 'warning',
+}
 
 /** Đối tượng hay tra cứu trong bộ lọc (giá trị đúng như API ghi). */
 const ENTITY_TYPE_OPTIONS = [
@@ -79,7 +103,7 @@ export function Component() {
         accessorKey: 'createdAt',
         header: t('columns.createdAt'),
         cell: ({ getValue }) => (
-          <time className="tabular-nums" dateTime={getValue<string>()}>
+          <time className="whitespace-nowrap tabular-nums" dateTime={getValue<string>()}>
             {formatDateTime(getValue<string>())}
           </time>
         ),
@@ -97,7 +121,11 @@ export function Component() {
       {
         accessorKey: 'action',
         header: t('columns.action'),
-        cell: ({ row }) => enumLabel('auditAction', row.original.action),
+        cell: ({ row }) => (
+          <Badge variant={ACTION_TONE[row.original.action] ?? 'neutral'}>
+            {enumLabel('auditAction', row.original.action)}
+          </Badge>
+        ),
       },
       {
         accessorKey: 'entityId',

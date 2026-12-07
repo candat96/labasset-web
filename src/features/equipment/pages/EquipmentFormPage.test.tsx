@@ -83,7 +83,7 @@ it('tạo máy: bắt buộc tên + khoa + phòng, gửi body hợp lệ có roo
   )
   await userEvent.click(screen.getByRole('button', { name: 'Lưu' }))
   expect((await screen.findAllByText('Bắt buộc')).length).toBeGreaterThanOrEqual(3)
-  await userEvent.type(screen.getByLabelText('Tên'), 'Máy mới')
+  await userEvent.type(screen.getByLabelText(/^Tên/), 'Máy mới')
   await userEvent.click(screen.getByRole('combobox', { name: 'Khoa' }))
   await userEvent.click(await screen.findByText('HH — Huyết học'))
   // chọn khoa → phòng mở, còn thiếu phòng vẫn báo lỗi, không gửi
@@ -205,7 +205,7 @@ it('gắn lỗi trùng serial vào field', async () => {
     route: '/equipment/new',
     routes: formRoutes,
   })
-  await userEvent.type(screen.getByLabelText('Tên'), 'Máy mới')
+  await userEvent.type(screen.getByLabelText(/^Tên/), 'Máy mới')
   await userEvent.click(screen.getByRole('combobox', { name: 'Khoa' }))
   await userEvent.click(await screen.findByText('HH — Huyết học'))
   await pickRoom('Phòng Huyết học')
@@ -268,8 +268,13 @@ it('render đủ nhóm trường trong SectionCard, lưới 3 cột và nút qua
   expect(grid).toHaveClass('gap-5')
   expect(grid).toHaveClass('lg:grid-cols-3')
   // trường đại diện của từng nhóm đều render
-  for (const label of ['Mã máy', 'Tên', 'Model', 'Serial', 'Hãng', 'Nguyên giá'])
+  for (const label of ['Mã máy', 'Model', 'Serial', 'Hãng', 'Nguyên giá'])
     expect(screen.getByLabelText(label)).toBeInTheDocument()
+  // "Tên" bắt buộc → nhãn có dấu * (và chữ đọc màn hình "(bắt buộc)")
+  expect(screen.getByLabelText(/^Tên/)).toBeInTheDocument()
+  // nhóm vị trí & mua sắm tách khỏi "Thông tin chung"
+  expect(screen.getByRole('heading', { name: 'Vị trí & phụ trách' })).toBeVisible()
+  expect(screen.getByRole('heading', { name: 'Mua sắm & bảo hành' })).toBeVisible()
   for (const label of ['Điện áp', 'Công suất', 'Kích thước', 'Khối lượng', 'Nhiệt độ môi trường'])
     expect(screen.getByLabelText(label)).toBeInTheDocument()
   // chỉ một nút quay lại — do PageHeader tự thêm (link), không còn nút tròn thứ hai bên phải
@@ -314,7 +319,7 @@ it('chọn mức độ trọng yếu và gửi trong body', async () => {
     route: '/equipment/new',
     routes: formRoutes,
   })
-  await userEvent.type(screen.getByLabelText('Tên'), 'Máy trọng yếu')
+  await userEvent.type(screen.getByLabelText(/^Tên/), 'Máy trọng yếu')
   await userEvent.click(screen.getByRole('combobox', { name: 'Khoa' }))
   await userEvent.click(await screen.findByText('HH — Huyết học'))
   await pickRoom('Phòng Huyết học')

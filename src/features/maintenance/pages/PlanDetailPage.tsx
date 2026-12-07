@@ -35,7 +35,7 @@ import { catalogOptions, equipmentOptions, staffUserOptions } from '@/api/refere
 import { useCan } from '@/app/guards/useCan'
 import { ADM, STAFF } from '@/routes/roles'
 import { generatePlan, listTasks, previewPlan, updatePlan } from '../api'
-import { useInvalidatePlans, useInvalidateTasks, usePlan } from '../hooks'
+import { useInvalidatePlans, useInvalidateTasks, usePlan, usePlans, useTemplates } from '../hooks'
 import { planSchema, type PlanForm } from '../schema'
 import { useTranslation } from 'react-i18next'
 
@@ -52,6 +52,9 @@ export function Component() {
   const canListUsers = useCan(ADM)
   const [editOpen, setEditOpen] = useState(false)
   const form = useForm<PlanForm>({ resolver: zodResolver(planSchema) })
+  const templates = useTemplates()
+  // API chi tiết chưa trả tên máy/nhóm → lấy từ danh sách kế hoạch (thường đã có trong cache).
+  const plans = usePlans()
   const preview = useQuery({
     queryKey: ['maintenance', 'plans', id, 'preview', year],
     queryFn: () => previewPlan(id, Number(year)),
@@ -92,6 +95,14 @@ export function Component() {
     ? t('cycleMonthsValue', { count: row.cycleMonths })
     : t('cycleDaysValue', { count: row.cycleDays ?? '—' })
   const taskRows = tasks.data?.items ?? []
+  // Đối tượng & checklist hiện bằng tên (trước đây: chữ "Máy" chung chung và UUID thô).
+  const listed = plans.data?.find((item) => item.id === row.id)
+  const targetLabel = row.equipmentId
+    ? [row.equipmentCode ?? listed?.equipmentCode, row.equipmentName ?? listed?.equipmentName]
+        .filter(Boolean)
+        .join(' – ') || t('equipment')
+    : (row.groupName ?? listed?.groupName) || t('group')
+  const template = (templates.data ?? []).find((item) => item.id === row.templateId)
   return (
     <>
       <PageHeader
@@ -155,7 +166,7 @@ export function Component() {
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="pl-5">{t('equipment')}</TableHead>
+                    <TableHead className="pl-5">{t('target')}</TableHead>
                     <TableHead>{t('scheduledAt')}</TableHead>
                     <TableHead className="pr-5">{t('status')}</TableHead>
                   </TableRow>
@@ -165,7 +176,7 @@ export function Component() {
                     if (typeof item === 'string') {
                       return (
                         <TableRow key={item}>
-                          <TableCell className="pl-5 font-medium">{t('equipment')}</TableCell>
+                          <TableCell className="pl-5 font-medium">{targetLabel}</TableCell>
                           <TableCell className="tabular-nums">{formatDate(item) || item}</TableCell>
                           <TableCell className="pr-5">
                             <StatusBadge
@@ -187,7 +198,7 @@ export function Component() {
                     return (
                       <TableRow key={index}>
                         <TableCell className="pl-5 font-medium">
-                          {String(rec.equipmentCode ?? rec.equipmentId ?? t('equipment'))}
+                          {String(rec.equipmentCode ?? rec.equipmentId ?? targetLabel)}
                         </TableCell>
                         <TableCell className="tabular-nums">{formatDate(when) || when}</TableCell>
                         <TableCell className="pr-5">
@@ -234,7 +245,7 @@ export function Component() {
                     <TableRow key={task.id}>
                       <TableCell className="pl-5">
                         <Link
-                          className="text-primary font-semibold"
+                          className="text-primary hover:text-primary/80 font-mono text-xs font-medium"
                           to={`/maintenance/tasks/${task.id}`}
                         >
                           {task.code}
@@ -261,8 +272,17 @@ export function Component() {
                 { label: t('start'), value: formatDate(row.startDate) || null },
                 { label: t('endDate'), value: row.endDate ? formatDate(row.endDate) : null },
                 {
-                  label: t('target'),
-                  value: row.equipmentId ? t('equipment') : t('group'),
+                  label: row.equipmentId ? t('equipment') : t('group'),
+                  value: row.equipmentId ? (
+                    <Link
+                      className="text-primary hover:text-primary/80"
+                      to={`/equipment/${row.equipmentId}`}
+                    >
+                      {targetLabel}
+                    </Link>
+                  ) : (
+                    targetLabel
+                  ),
                 },
                 {
                   label: t('source'),
@@ -271,7 +291,17 @@ export function Component() {
                 ...(row.source === 'vendor_contract'
                   ? [{ label: t('contractNo'), value: row.contractNo }]
                   : []),
-                { label: 'Checklist ID', value: row.templateId },
+                {
+                  label: t('checklist', { defaultValue: 'Checklist' }),
+                  value: (
+                    <Link
+                      className="text-primary hover:text-primary/80"
+                      to={`/maintenance/templates/${row.templateId}/edit`}
+                    >
+                      {template?.name ?? row.templateId}
+                    </Link>
+                  ),
+                },
               ]}
             />
           </SectionCard>
@@ -356,7 +386,12 @@ export function Component() {
             )}
           />
         )}
-        <TextField control={form.control} name="templateId" label="Checklist ID" />
+        <SelectField
+          control={form.control}
+          name="templateId"
+          label="Checklist"
+          options={(templates.data ?? []).map((item) => ({ value: item.id, label: item.name }))}
+        />
         <SelectField
           control={form.control}
           name="cycleKind"

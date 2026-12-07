@@ -9,6 +9,8 @@ import { toast } from '@/lib/toast'
 import { DataTable, useServerTable } from '@/components/data-table'
 import { FilterBar } from '@/components/filter-bar'
 import { PageHeader } from '@/components/page/PageHeader'
+import { StatusBadge } from '@/components/page/StatusBadge'
+import { shortId, useDepartmentLookup } from '@/api/lookups'
 import { DeleteIconButton, EditIconButton } from '@/components/icon-action'
 import { Button } from '@/components/ui/button'
 import { FormDialog } from '@/components/form/FormDialog'
@@ -50,6 +52,7 @@ export function Component() {
   const isAdm = useCan(ADM)
   const qc = useQueryClient()
   const table = useServerTable()
+  const departmentNames = useDepartmentLookup()
   const list = useQuery({
     queryKey: ['requests', 'recurring', table.params],
     queryFn: () => listRecurring({ page: table.params.page, limit: table.params.limit }),
@@ -94,9 +97,24 @@ export function Component() {
     setOpen(true)
   }
   const columns: ColumnDef<Row>[] = [
-    { accessorKey: 'name', header: t('name') },
-    { accessorKey: 'departmentId', header: 'Khoa/Phòng ban' },
-    { accessorKey: 'dayOfMonth', header: t('dayOfMonth') },
+    {
+      accessorKey: 'name',
+      header: t('name'),
+      meta: { label: t('name'), className: 'min-w-[200px]' },
+    },
+    {
+      accessorKey: 'departmentId',
+      header: 'Khoa/Phòng ban',
+      cell: ({ row }) =>
+        row.original.departmentId
+          ? (departmentNames.get(row.original.departmentId) ?? shortId(row.original.departmentId))
+          : '—',
+    },
+    {
+      accessorKey: 'dayOfMonth',
+      header: t('dayOfMonth'),
+      meta: { label: t('dayOfMonth'), align: 'right' },
+    },
     {
       accessorKey: 'priority',
       header: t('priority'),
@@ -105,7 +123,12 @@ export function Component() {
     {
       accessorKey: 'isActive',
       header: t('status'),
-      cell: ({ row }) => (row.original.isActive ? t('active') : t('inactive')),
+      cell: ({ row }) => (
+        <StatusBadge
+          status={row.original.isActive ? 'success' : 'muted'}
+          label={row.original.isActive ? t('active') : t('inactive')}
+        />
+      ),
     },
     {
       accessorKey: 'lastGeneratedAt',
@@ -116,9 +139,10 @@ export function Component() {
       id: 'actions',
       header: '',
       enableHiding: false,
+      meta: { align: 'right' },
       cell: ({ row }) =>
         canWrite ? (
-          <div className="flex gap-1">
+          <div className="flex justify-end gap-1">
             <EditIconButton onClick={() => startEdit(row.original)} />
             <DeleteIconButton
               onClick={async () => {

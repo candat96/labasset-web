@@ -28,12 +28,12 @@ export function Component() {
     })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('otp.title')}</CardTitle>
-        <CardDescription>{t('otp.desc')}</CardDescription>
+    <Card className="shadow-pop gap-5 py-7">
+      <CardHeader className="px-7">
+        <CardTitle className="text-[24px] font-bold tracking-[-0.02em]">{t('otp.title')}</CardTitle>
+        <CardDescription className="text-[13.5px]">{t('otp.desc')}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-7">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} noValidate className="space-y-4">
             <TextField
@@ -45,7 +45,12 @@ export function Component() {
               autoFocus
             />
             <FormRootError form={form} />
-            <Button type="submit" className="w-full" disabled={verify.isPending}>
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full font-semibold"
+              disabled={verify.isPending}
+            >
               {verify.isPending && <Loader2 className="animate-spin" aria-hidden />}
               {t('otp.submit')}
             </Button>

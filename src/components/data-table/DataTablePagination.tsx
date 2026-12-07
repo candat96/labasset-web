@@ -1,4 +1,4 @@
-import { Pagination, Tag } from 'antd'
+import { Grid, Pagination, Tag } from 'antd'
 import { useTranslation } from 'react-i18next'
 import { formatNumber } from '@/lib/format/number'
 import { pagerItemRender } from './pager-items'
@@ -27,6 +27,8 @@ export function DataTablePagination({
   onLimitChange: (limit: number) => void
 }) {
   const { t } = useTranslation()
+  // Điện thoại (xs < 576px): bỏ ô chọn số dòng, ít số trang hơn để thanh phân trang không xuống dòng.
+  const narrow = Grid.useBreakpoint().xs === true
   const from = total === 0 ? 0 : (page - 1) * limit + 1
   const to = Math.min(page * limit, total)
   return (
@@ -49,7 +51,9 @@ export function DataTablePagination({
         current={page}
         pageSize={limit}
         total={total}
-        showSizeChanger
+        showSizeChanger={!narrow}
+        showLessItems={narrow}
+        size={narrow ? 'small' : 'default'}
         pageSizeOptions={PAGE_SIZES}
         onChange={(nextPage, nextSize) => {
           if (nextSize !== limit) onLimitChange(nextSize)

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { server } from '@/test/msw/server'
 import { renderWithProviders } from '@/test/utils'
+import { findSelectOption, openSelect } from '@/test/antd'
 import { Component } from './ReportBuilderPage'
 
 it('uses type-specific operators and sends the complete builder body', async () => {
@@ -32,7 +33,9 @@ it('uses type-specific operators and sends the complete builder body', async () 
   renderWithProviders(<Component />)
   await user.type(await screen.findByLabelText('Tên'), 'Báo cáo máy')
   await user.click(screen.getByRole('button', { name: /Thêm lọc/ }))
-  expect(screen.getByRole('option', { name: 'like' })).toBeInTheDocument()
+  // Ô "Phép lọc" là antd Select — mở danh sách rồi mới thấy các phép theo kiểu trường.
+  await openSelect(screen.getByRole('combobox', { name: 'Phép lọc 1' }))
+  expect(await findSelectOption('like')).toBeInTheDocument()
   await user.click(screen.getByRole('button', { name: 'Lưu' }))
   expect(saved).toMatchObject({
     name: 'Báo cáo máy',

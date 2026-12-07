@@ -41,7 +41,7 @@ import { DateField } from '@/components/form/date-field'
 import { useConfirm } from '@/components/confirm-dialog'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { applyServerErrors, messageFor, isApiError } from '@/api/errors'
-import { useDepartmentLookup } from '@/api/lookups'
+import { shortId, useDepartmentLookup, useUserLookup } from '@/api/lookups'
 import { formatVnd } from '@/lib/format/money'
 import { formatQty } from '@/lib/format/number'
 import { formatDate, formatDateTime } from '@/lib/format/date'
@@ -623,7 +623,7 @@ function RequestsTab({ rows, isStaff }: { rows: DemandRequestSummary[]; isStaff:
               ))}
               {rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-muted-foreground text-center text-sm">
+                  <TableCell colSpan={5} className="text-muted-foreground py-8 text-center text-sm">
                     {t('noRequests', { defaultValue: 'Chưa có phiếu nào' })}
                   </TableCell>
                 </TableRow>
@@ -649,6 +649,7 @@ export function Component() {
   const [editOpen, setEditOpen] = useState(false)
   const [cloneOpen, setCloneOpen] = useState(false)
   const allDeptNames = useDepartmentLookup()
+  const userNames = useUserLookup(isAdmin)
 
   const detail = useQuery({
     queryKey: ['demand-period', id],
@@ -855,7 +856,11 @@ export function Component() {
             <PageMeta icon={<CalendarClock size={14} />}>
               {t('deadline')}: {row.submitDeadline ? formatDate(row.submitDeadline) : '—'}
             </PageMeta>
-            {row.approvedBy && <PageMeta icon={<User size={14} />}>{row.approvedBy}</PageMeta>}
+            {row.approvedBy && (
+              <PageMeta icon={<User size={14} />}>
+                {userNames.get(row.approvedBy) ?? shortId(row.approvedBy)}
+              </PageMeta>
+            )}
           </>
         }
         actions={
@@ -936,39 +941,51 @@ export function Component() {
         }
         information={
           <div className="space-y-4">
-            <DataList
-              columns={1}
-              items={[
-                { label: t('kind'), value: enumLabel(demandPeriodKindLabels, row.kind) },
-                {
-                  label: t('year'),
-                  value:
-                    row.kind === 'quarterly' && row.quarter
-                      ? `Q${row.quarter}/${row.year}`
-                      : String(row.year),
-                },
-                {
-                  label: t('buckets'),
-                  value:
-                    row.buckets === 12
-                      ? '12 tháng (T1..T12)'
-                      : row.buckets === 4
-                        ? '4 quý'
-                        : 'Tổng một cột',
-                },
-                {
-                  label: t('deadline'),
-                  value: row.submitDeadline ? formatDate(row.submitDeadline) : null,
-                },
-                { label: t('approvedBy'), value: row.approvedBy },
-                { label: t('closedAt'), value: row.closedAt ? formatDateTime(row.closedAt) : null },
-                { label: t('notes'), value: row.notes, full: true },
-              ]}
-            />
+            <section>
+              <h2 className="mb-3 text-[15px] leading-6 font-semibold">{t('summary')}</h2>
+              <DataList
+                columns={1}
+                items={[
+                  { label: t('kind'), value: enumLabel(demandPeriodKindLabels, row.kind) },
+                  {
+                    label: t('year'),
+                    value:
+                      row.kind === 'quarterly' && row.quarter
+                        ? `Q${row.quarter}/${row.year}`
+                        : String(row.year),
+                  },
+                  {
+                    label: t('buckets'),
+                    value:
+                      row.buckets === 12
+                        ? '12 tháng (T1..T12)'
+                        : row.buckets === 4
+                          ? '4 quý'
+                          : 'Tổng một cột',
+                  },
+                  {
+                    label: t('deadline'),
+                    value: row.submitDeadline ? formatDate(row.submitDeadline) : null,
+                  },
+                  {
+                    label: t('approvedBy'),
+                    value: row.approvedBy
+                      ? (userNames.get(row.approvedBy) ?? shortId(row.approvedBy))
+                      : null,
+                  },
+                  {
+                    label: t('closedAt'),
+                    value: row.closedAt ? formatDateTime(row.closedAt) : null,
+                  },
+                  { label: t('notes'), value: row.notes, full: true },
+                ]}
+              />
+            </section>
+            {/* Khối con trong cột phải: ngăn bằng viền mảnh, không lồng thẻ trong thẻ. */}
             {isStaff && progress && (
-              <SectionCard title={t('summary')}>
+              <section className="border-t border-(--c-border) pt-4">
                 <DataList
-                  columns={2}
+                  columns={1}
                   items={[
                     {
                       label: t('deptSubmitProgress', {
@@ -994,11 +1011,12 @@ export function Component() {
                     },
                   ]}
                 />
-              </SectionCard>
+              </section>
             )}
-            <SectionCard title={t('history')}>
+            <section className="border-t border-(--c-border) pt-4">
+              <h2 className="mb-3 text-[15px] leading-6 font-semibold">{t('history')}</h2>
               <AuditTrail entityType="demand_period" entityId={id} />
-            </SectionCard>
+            </section>
           </div>
         }
         tabs={

@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { DataTable, useServerTable } from '@/components/data-table'
 import { FilterBar } from '@/components/filter-bar'
 import { PageHeader } from '@/components/page/PageHeader'
+import { StatusBadge } from '@/components/page/StatusBadge'
 import { DeleteIconButton, EditIconButton } from '@/components/icon-action'
 import { Button } from '@/components/ui/button'
 import { FormDialog } from '@/components/form/FormDialog'
@@ -68,6 +69,7 @@ export function Component() {
       {
         id: 'supply',
         header: t('supply'),
+        meta: { label: t('supply'), className: 'min-w-[220px]' },
         cell: ({ row }) => (
           <span className="block min-w-0">
             <span className="block truncate">
@@ -84,6 +86,7 @@ export function Component() {
       {
         accessorKey: 'monthlyQty',
         header: t('monthlyQty'),
+        meta: { label: t('monthlyQty'), align: 'right' },
         // numeric(14,3) về tới đây là "300.000"; in thô ra người đọc hiểu thành
         // ba trăm nghìn thay vì ba trăm.
         cell: ({ row }) => formatQty(row.original.monthlyQty),
@@ -91,15 +94,21 @@ export function Component() {
       {
         accessorKey: 'isActive',
         header: t('status'),
-        cell: ({ row }) => (row.original.isActive ? t('active') : t('inactive')),
+        cell: ({ row }) => (
+          <StatusBadge
+            status={row.original.isActive ? 'success' : 'muted'}
+            label={row.original.isActive ? t('active') : t('inactive')}
+          />
+        ),
       },
       {
         id: 'actions',
         header: '',
         enableHiding: false,
+        meta: { align: 'right' },
         cell: ({ row }) =>
           canWrite ? (
-            <div className="flex gap-1">
+            <div className="flex justify-end gap-1">
               <EditIconButton
                 onClick={() => {
                   setEditing(row.original)

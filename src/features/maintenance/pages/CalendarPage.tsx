@@ -11,6 +11,7 @@ import { toast } from '@/lib/toast'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Checkbox } from '@/components/ui/checkbox'
 import { ErrorState } from '@/components/page/ErrorState'
+import { SectionCard } from '@/components/page/SectionCard'
 import { messageFor } from '@/api/errors'
 import { listCalendar, moveCalendar } from '../api'
 import type { CalendarItem } from '../types'
@@ -103,9 +104,9 @@ export function Component() {
   return (
     <>
       <PageHeader title={t('schedule')} description={t('calendarHint')} />
-      <div className="mb-3 flex flex-wrap gap-4 text-sm">
+      <div className="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
         {(['maintenance', 'calibration', 'repair'] as const).map((type) => (
-          <label key={type} className="flex items-center gap-2">
+          <label key={type} className="flex cursor-pointer items-center gap-2">
             <Checkbox
               checked={types.includes(type)}
               onCheckedChange={(value) => toggle(type, value === true)}
@@ -117,13 +118,13 @@ export function Component() {
                 : t('typeRepair')}
           </label>
         ))}
-        <label className="flex items-center gap-2">
+        <label className="flex cursor-pointer items-center gap-2">
           <Checkbox checked={mine} onCheckedChange={(value) => setMine(value === true)} />
           {t('mine')}
         </label>
       </div>
       {list.error && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
-      <div className="calendar-shell rounded-md border bg-card p-3">
+      <SectionCard bodyClassName="calendar-shell p-3 sm:p-4">
         <FullCalendar
           plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin]}
           initialView="dayGridMonth"
@@ -154,7 +155,7 @@ export function Component() {
             info.el.title = `${item.title} · ${item.status} · ${item.assigneeName ?? ''}`
           }}
         />
-      </div>
+      </SectionCard>
     </>
   )
 }

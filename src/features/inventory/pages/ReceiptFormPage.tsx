@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Big from 'big.js'
 import { toast } from '@/lib/toast'
-import { CircleAlert } from 'lucide-react'
+import { CircleAlert, Plus, Trash2 } from 'lucide-react'
 import { SectionCard } from '@/components/page/SectionCard'
 import { PageHeader } from '@/components/page/PageHeader'
 import { FormFooter } from '@/components/page/FormFooter'
@@ -460,6 +460,7 @@ export function Component() {
                   })
                 }
               >
+                <Plus aria-hidden />
                 {t('addLine')}
               </Button>
             }
@@ -496,7 +497,7 @@ export function Component() {
               return (
                 <div
                   key={field.id}
-                  className="border-divider grid gap-3 rounded-md border p-4 md:grid-cols-3 xl:grid-cols-5"
+                  className="border-divider grid gap-3 rounded-md border p-4 sm:grid-cols-2 lg:grid-cols-3"
                 >
                   <FormField
                     control={form.control}
@@ -595,8 +596,10 @@ export function Component() {
                       type="button"
                       variant="ghost"
                       size="sm"
+                      className="text-destructive"
                       onClick={() => items.remove(index)}
                     >
+                      <Trash2 aria-hidden />
                       {t('removeLine')}
                     </Button>
                   </div>

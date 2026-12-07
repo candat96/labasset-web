@@ -117,14 +117,20 @@ function PasswordInput({
   const { t } = useTranslation('signing')
   const [shown, setShown] = useState(false)
   return (
-    <Field
-      label={label}
-      htmlFor={id}
-      hint={hint}
-      action={
+    <Field label={label} htmlFor={id} hint={hint}>
+      {/* Nút hiện/ẩn nằm trong ô như trang cấu hình nhà cung cấp, không treo trên dòng nhãn. */}
+      <div className="relative">
+        <Input
+          id={id}
+          type={shown ? 'text' : 'password'}
+          value={value}
+          autoComplete={autoComplete}
+          onChange={(e) => onChange(e.target.value)}
+          className="pr-10"
+        />
         <button
           type="button"
-          className="text-muted-foreground hover:text-foreground text-xs"
+          className="text-muted-foreground hover:text-foreground absolute top-1/2 right-3 -translate-y-1/2"
           onClick={() => setShown((v) => !v)}
           aria-label={shown ? t('hide') : t('show')}
         >
@@ -134,15 +140,7 @@ function PasswordInput({
             <Eye className="size-4" aria-hidden />
           )}
         </button>
-      }
-    >
-      <Input
-        id={id}
-        type={shown ? 'text' : 'password'}
-        value={value}
-        autoComplete={autoComplete}
-        onChange={(e) => onChange(e.target.value)}
-      />
+      </div>
     </Field>
   )
 }

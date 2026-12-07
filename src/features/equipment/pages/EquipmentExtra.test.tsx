@@ -145,11 +145,16 @@ it('highlights differing compare fields and extra diff paths', async () => {
     route: '/equipment/compare?ids=e1,e2',
     path: '/equipment/compare',
   })
-  expect(await screen.findByText(/model: M1/)).toBeVisible()
-  expect(screen.getByText(/model: M1/).className).toMatch(/bg-warning/)
-  const voltage = screen.getAllByText(/specs\.voltage: 220V/)
-  expect(voltage).toHaveLength(2)
-  expect(voltage[0]!.className).toMatch(/bg-warning/)
+  // Bảng so sánh cạnh nhau: hàng thông số khác nhau được tô nền cảnh báo.
+  const modelRow = (await screen.findByText('M1')).closest('tr')!
+  expect(modelRow).toHaveTextContent('Model')
+  expect(modelRow).toHaveTextContent('M2')
+  expect(modelRow.className).toMatch(/bg-warning/)
+  const voltageRow = screen.getByText('Điện áp').closest('tr')!
+  expect(voltageRow.querySelectorAll('td')).toHaveLength(3)
+  expect(voltageRow).toHaveTextContent(/220V.*220V/)
+  expect(voltageRow.className).toMatch(/bg-warning/)
+  expect(screen.getByText('S1').closest('tr')!.className).not.toMatch(/bg-warning/)
 })
 
 it('QR không tồn tại chỉ hiện một thông báo', async () => {

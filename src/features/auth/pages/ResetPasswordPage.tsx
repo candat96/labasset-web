@@ -34,11 +34,13 @@ export function Component() {
       })
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{t('reset.title')}</CardTitle>
+    <Card className="shadow-pop gap-5 py-7">
+      <CardHeader className="px-7">
+        <CardTitle className="text-[24px] font-bold tracking-[-0.02em]">
+          {t('reset.title')}
+        </CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-7">
         {!token ? (
           <Alert variant="destructive">
             <AlertDescription>{t('reset.invalidLink')}</AlertDescription>
@@ -63,11 +65,17 @@ export function Component() {
                 control={form.control}
                 name="confirm"
                 label={t('reset.confirm')}
+                placeholder={t('reset.confirm')}
                 type="password"
                 autoComplete="new-password"
               />
               <FormRootError form={form} />
-              <Button type="submit" className="w-full" disabled={reset.isPending}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full font-semibold"
+                disabled={reset.isPending}
+              >
                 {reset.isPending && <Loader2 className="animate-spin" aria-hidden />}
                 {t('reset.submit')}
               </Button>

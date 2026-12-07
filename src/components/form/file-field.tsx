@@ -44,6 +44,7 @@ export function FileField({
   disabled,
   capture,
   compact = false,
+  hideLabel = false,
   className,
 }: {
   label: string
@@ -53,6 +54,8 @@ export function FileField({
   disabled?: boolean
   capture?: 'environment' | 'user'
   compact?: boolean
+  /** Ẩn nhãn (vẫn đọc được bằng trình đọc màn hình) khi phía trên đã có tiêu đề trùng tên. */
+  hideLabel?: boolean
   /** Lớp bố cục của nơi dùng, thường là khoảng cách với ô phía trên. */
   className?: string
 }) {
@@ -74,7 +77,7 @@ export function FileField({
           {busy ? 'Đang tải ảnh…' : label}
         </Button>
       ) : (
-        <label htmlFor={id} className="ui-form-label">
+        <label htmlFor={id} className={hideLabel ? 'sr-only' : 'ui-form-label'}>
           {label}
         </label>
       )}

@@ -7,6 +7,8 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { SectionCard } from '@/components/page/SectionCard'
+import { EmptyState } from '@/components/page/EmptyState'
+import { FileClock } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { PageHeader } from '@/components/page/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -61,24 +63,24 @@ export function Component() {
               <TableHead className="pl-5">{t('report')}</TableHead>
               <TableHead>{t('format')}</TableHead>
               <TableHead>{t('status')}</TableHead>
-              <TableHead>Số dòng</TableHead>
+              <TableHead className="text-right">Số dòng</TableHead>
               <TableHead>{t('createdAt')}</TableHead>
               <TableHead>{t('finishedAt')}</TableHead>
-              <TableHead></TableHead>
+              <TableHead className="pr-5"></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {(jobs.data?.items ?? []).map((job) => (
               <TableRow key={job.id}>
                 <TableCell className="pl-5 font-medium">{job.name ?? job.key ?? job.id}</TableCell>
-                <TableCell>{job.format}</TableCell>
+                <TableCell className="uppercase">{job.format}</TableCell>
                 <TableCell>
                   <StatusBadge value={job.status} map={jobStatusMap} />
                 </TableCell>
-                <TableCell>{job.rowCount ?? '—'}</TableCell>
+                <TableCell className="text-right tabular-nums">{job.rowCount ?? '—'}</TableCell>
                 <TableCell>{formatDateTime(job.createdAt)}</TableCell>
                 <TableCell>{job.finishedAt ? formatDateTime(job.finishedAt) : '—'}</TableCell>
-                <TableCell>
+                <TableCell className="pr-5 text-right">
                   {job.status === 'done' && (job.fileId || job.downloadUrl) && (
                     <Button size="sm" variant="outline" onClick={() => void download(job)}>
                       {t('download')}
@@ -88,6 +90,13 @@ export function Component() {
                 </TableCell>
               </TableRow>
             ))}
+            {!jobs.isPending && (jobs.data?.items.length ?? 0) === 0 && (
+              <TableRow className="hover:[&>td]:bg-transparent">
+                <TableCell colSpan={7} className="whitespace-normal">
+                  <EmptyState icon={FileClock} title={t('common:table.empty')} />
+                </TableCell>
+              </TableRow>
+            )}
           </TableBody>
         </Table>
       </SectionCard>

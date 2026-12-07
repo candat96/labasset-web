@@ -108,7 +108,11 @@ export function Component() {
           </Link>
         ),
       },
-      { accessorKey: 'name', header: t('name') },
+      {
+        accessorKey: 'name',
+        header: t('name'),
+        meta: { label: t('name'), className: 'min-w-[220px]' },
+      },
       {
         accessorKey: 'warehouseId',
         header: t('warehouse'),
@@ -117,16 +121,20 @@ export function Component() {
       {
         accessorKey: 'qtyOnHand',
         header: t('qty'),
+        meta: { label: t('qty'), align: 'right' },
         cell: ({ row }) => formatQty(row.original.qtyOnHand),
       },
       {
         accessorKey: 'value',
         header: t('value'),
+        meta: { label: t('value'), align: 'right' },
         cell: ({ getValue }) => formatVnd(String(getValue() ?? '')),
       },
       {
         id: 'lots',
         header: '',
+        enableHiding: false,
+        meta: { align: 'right' },
         // Một dòng tồn kho gộp nhiều lô hạn dùng khác nhau; mở ngay tại chỗ thay vì
         // bắt người dùng sang màn Lô rồi tự lọc lại theo vật tư và kho.
         cell: ({ row }) => (
@@ -158,8 +166,9 @@ export function Component() {
   return (
     <>
       <PageHeader title={t('balancesTitle')} description={t('balancesHint')} />
-      <div className="mb-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
         <KpiCard
+          className="col-span-2 sm:col-span-1"
           title={t('stockValue')}
           value={formatVnd(totalValue) || '—'}
           icon={<Coins />}
@@ -194,7 +203,7 @@ export function Component() {
         </Link>
         <Link
           to="/reports?key=stock.count-accuracy"
-          className="block"
+          className="col-span-2 block sm:col-span-1"
           aria-label={t('countAccuracy')}
         >
           <KpiCard

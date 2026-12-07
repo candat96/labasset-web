@@ -31,6 +31,7 @@ import {
   storageLocationOptions,
   supplyOptions,
 } from '@/api/references'
+import { useWarehouseNames } from '@/api/lookups'
 import { listLots, openLot } from '../api'
 import { MoveLotDialog, type MoveLotTarget } from '../components/MoveLotDialog'
 import { useTranslation } from 'react-i18next'
@@ -40,6 +41,9 @@ type Lot = {
   lotNo?: string
   supplyId: string
   supplyName?: string
+  /** `GET /v1/stock/lots` trả `code`/`name` của vật tư thay vì `supplyName`. */
+  code?: string
+  name?: string
   warehouseId?: string | null
   warehouseName?: string
   locationId?: string | null
@@ -75,6 +79,7 @@ export function Component() {
     placeholderData: (p) => p,
   })
   const [moving, setMoving] = useState<MoveLotTarget | undefined>()
+  const warehouseNames = useWarehouseNames()
   const columns = useMemo<ColumnDef<Lot>[]>(
     () => [
       {
@@ -90,8 +95,32 @@ export function Component() {
           </Link>
         ),
       },
-      { accessorKey: 'supplyName', header: t('supply') },
-      { accessorKey: 'warehouseName', header: t('warehouse') },
+      {
+        id: 'supplyName',
+        header: t('supply'),
+        meta: { label: t('supply'), className: 'min-w-[200px]' },
+        cell: ({ row }) => {
+          const { supplyName, name, code } = row.original
+          const label = supplyName ?? name
+          if (!label) return '—'
+          return (
+            <span className="flex flex-col">
+              <span>{label}</span>
+              {code && !supplyName && (
+                <span className="text-muted-foreground font-mono text-xs">{code}</span>
+              )}
+            </span>
+          )
+        },
+      },
+      {
+        id: 'warehouseName',
+        header: t('warehouse'),
+        cell: ({ row }) =>
+          row.original.warehouseName ??
+          (row.original.warehouseId ? warehouseNames.get(row.original.warehouseId) : undefined) ??
+          '—',
+      },
       {
         id: 'locationId',
         header: t('location'),
@@ -127,6 +156,7 @@ export function Component() {
       {
         accessorKey: 'qtyOnHand',
         header: t('qty'),
+        meta: { label: t('qty'), align: 'right' },
         cell: ({ getValue }) => formatQty(String(getValue() ?? '')),
       },
       {
@@ -176,7 +206,7 @@ export function Component() {
           ) : null,
       },
     ],
-    [canWrite, qc, t],
+    [canWrite, qc, t, warehouseNames],
   )
   return (
     <>

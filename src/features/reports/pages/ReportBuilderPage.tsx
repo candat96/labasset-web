@@ -14,6 +14,14 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Checkbox } from '@/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+import { Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/lib/toast'
 import { messageFor } from '@/api/errors'
@@ -77,12 +85,11 @@ export function Component() {
   })
   return (
     <>
-      <PageHeader title={t('builderTitle')} />
-      <p className="text-muted-foreground mb-4 text-sm">{t('builderNote')}</p>
-      <div className="max-w-4xl space-y-4">
+      <PageHeader title={t('builderTitle')} description={t('builderNote')} />
+      <div className="max-w-5xl space-y-5">
         <SectionCard title={t('definition')} bodyClassName="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
               <Label htmlFor="report-name">{t('name')}</Label>
               <Input
                 id="report-name"
@@ -90,25 +97,28 @@ export function Component() {
                 onChange={(event) => setName(event.target.value)}
               />
             </div>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <Label htmlFor="report-source">{t('source')}</Label>
-              <select
-                id="report-source"
-                className="border-input h-9 w-full rounded-md border px-3 text-sm"
+              <Select
                 value={source}
-                onChange={(event) => {
-                  setSource(event.target.value as CustomReportDefinition['source'])
+                onValueChange={(value) => {
+                  setSource(value as CustomReportDefinition['source'])
                   setColumns([])
                   setFilters([])
                   setGroupBy([])
                 }}
               >
-                {(sources.data ?? []).map((row) => (
-                  <option key={row.source} value={row.source}>
-                    {row.label}
-                  </option>
-                ))}
-              </select>
+                <SelectTrigger id="report-source" className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(sources.data ?? []).map((row) => (
+                    <SelectItem key={row.source} value={row.source}>
+                      {row.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
           <fieldset>
@@ -168,46 +178,55 @@ export function Component() {
             >
               {t('addFilter')} ({filters.length}/10)
             </Button>
-            <ul className="mt-2 space-y-2">
+            <ul className="mt-3 space-y-2">
               {filters.map((filter, index) => {
                 const field = selected?.fields[filter.field]
                 const ops = field ? opsForType(field.type) : ['eq']
                 return (
                   <li key={index} className="grid gap-2 sm:grid-cols-[1fr_1fr_2fr_auto]">
-                    <select
-                      aria-label={t('filterField', { index: index + 1 })}
-                      className="rounded-md border px-2"
+                    <Select
                       value={filter.field}
-                      onChange={(event) =>
+                      onValueChange={(value) =>
                         setFilters((current) =>
                           current.map((row, i) =>
-                            i === index ? { ...row, field: event.target.value, op: 'eq' } : row,
+                            i === index ? { ...row, field: value, op: 'eq' } : row,
                           ),
                         )
                       }
                     >
-                      {fields.map(([key, meta]) => (
-                        <option key={key} value={key}>
-                          {meta.label}
-                        </option>
-                      ))}
-                    </select>
-                    <select
-                      aria-label={`Phép lọc ${index + 1}`}
-                      className="rounded-md border px-2"
+                      <SelectTrigger
+                        aria-label={t('filterField', { index: index + 1 })}
+                        className="w-full"
+                      >
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {fields.map(([key, meta]) => (
+                          <SelectItem key={key} value={key}>
+                            {meta.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select
                       value={filter.op}
-                      onChange={(event) =>
+                      onValueChange={(value) =>
                         setFilters((current) =>
-                          current.map((row, i) =>
-                            i === index ? { ...row, op: event.target.value } : row,
-                          ),
+                          current.map((row, i) => (i === index ? { ...row, op: value } : row)),
                         )
                       }
                     >
-                      {ops.map((op) => (
-                        <option key={op}>{op}</option>
-                      ))}
-                    </select>
+                      <SelectTrigger aria-label={`Phép lọc ${index + 1}`} className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {ops.map((op) => (
+                          <SelectItem key={op} value={op}>
+                            {op}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <Input
                       aria-label={t('filterValue', { index: index + 1 })}
                       disabled={filter.op === 'isNull' || filter.op === 'notNull'}
@@ -221,9 +240,12 @@ export function Component() {
                       }
                     />
                     <Button
+                      type="button"
                       variant="ghost"
+                      className="text-destructive"
                       onClick={() => setFilters((current) => current.filter((_, i) => i !== index))}
                     >
+                      <Trash2 aria-hidden />
                       Xoá
                     </Button>
                   </li>
@@ -235,7 +257,7 @@ export function Component() {
             <Checkbox checked={shared} onCheckedChange={(on) => setShared(on === true)} />
             Chia sẻ báo cáo
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2 border-t border-(--c-border) pt-4">
             <Button
               type="button"
               variant="outline"

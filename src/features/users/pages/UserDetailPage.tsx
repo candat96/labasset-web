@@ -12,7 +12,17 @@ import { ErrorState } from '@/components/page/ErrorState'
 import { StatusBadge } from '@/components/status-badge'
 import { commonStatusMap } from '@/lib/status-maps'
 import { formatDateTime } from '@/lib/format/date'
-import { AtSign, Building2, Clock, KeyRound, Lock, ShieldCheck, Trash2, Unlock } from 'lucide-react'
+import {
+  AtSign,
+  Building2,
+  Clock,
+  KeyRound,
+  Lock,
+  Pencil,
+  ShieldCheck,
+  Trash2,
+  Unlock,
+} from 'lucide-react'
 import { TemporaryPasswordDialog } from '@/components/temporary-password-dialog'
 import { useConfirm } from '@/components/confirm-dialog'
 import { useAuthStore } from '@/stores/auth.store'
@@ -103,6 +113,7 @@ export function Component() {
                 {
                   key: 'edit',
                   label: tc('actions.edit'),
+                  icon: <Pencil />,
                   variant: 'primary' as const,
                   onClick: () => setEdit(true),
                 },

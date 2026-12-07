@@ -16,6 +16,7 @@ const isPast = (iso: string) => {
 }
 
 import { DataTable, useServerTable } from '@/components/data-table'
+import { cn } from '@/lib/utils'
 import { FilterBar, FilterField } from '@/components/filter-bar'
 import { PageHeader } from '@/components/page/PageHeader'
 import { SectionCard } from '@/components/page/SectionCard'
@@ -102,7 +103,7 @@ function OpenPeriodCard({ row }: { row: OpenPeriodRow }) {
     <>
       {dialog}
       <SectionCard
-        className={isActive ? 'ring-primary/30 shadow-primary/10 border-primary/40' : undefined}
+        className={cn('mb-5', isActive && 'ring-primary/30 shadow-primary/10 border-primary/40')}
         title={
           <Link
             to={`/procurement/demand/periods/${row.id}`}
@@ -305,7 +306,11 @@ function DemandAdminView() {
           </Link>
         ),
       },
-      { accessorKey: 'name', header: t('name') },
+      {
+        accessorKey: 'name',
+        header: t('name'),
+        meta: { label: t('name'), className: 'min-w-[220px]' },
+      },
       {
         accessorKey: 'kind',
         header: t('kind'),

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { PageHeader } from '@/components/page/PageHeader'
 import { DateRangePicker } from '@/components/date-picker'
 import { AsyncSelect } from '@/components/form/async-select'
-import { Label } from '@/components/ui/label'
+import { FilterBar, FilterField } from '@/components/filter-bar'
 import { KpiCard, type KpiTone } from '@/components/kpi-card'
 import { departmentOptions } from '@/api/references'
 import { runReport, type ReportParamValues, type ReportRunResult } from '@/features/reports/api'
@@ -139,26 +139,28 @@ export function Component() {
   return (
     <>
       <PageHeader title={t('dashboard.title')} description={t('dashboard.subtitle')} />
-      <div className="mb-5 grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
-          <Label htmlFor="equipment-dashboard-period">{t('dashboard.period')}</Label>
+      {/* Cùng kiểu thanh lọc với Thống kê sửa chữa: nhãn nhỏ, ô antd cùng chiều cao. */}
+      <FilterBar className="mb-5">
+        <FilterField label={t('dashboard.period')} className="col-span-2">
           <DateRangePicker
             from={range.from}
             to={range.to}
             onChange={setRange}
             ariaLabel={t('dashboard.period')}
           />
-        </div>
-        <AsyncSelect
-          label={t('dashboard.department')}
-          queryKey="equipment-dashboard-department"
-          loadOptions={departmentOptions}
-          value={departmentId}
-          onChange={(next) => setDepartmentId(typeof next === 'string' ? next : null)}
-          clearable
-        />
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        </FilterField>
+        <FilterField label={t('dashboard.department')} className="col-span-2 md:col-span-1">
+          <AsyncSelect
+            label={t('dashboard.department')}
+            queryKey="equipment-dashboard-department"
+            loadOptions={departmentOptions}
+            value={departmentId}
+            onChange={(next) => setDepartmentId(typeof next === 'string' ? next : null)}
+            clearable
+          />
+        </FilterField>
+      </FilterBar>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {cards.map(({ key, reportKey, title, value, icon: Icon, tone }) => (
           <Link
             key={key}

@@ -34,7 +34,6 @@ import {
 } from 'lucide-react'
 import { formatDate } from '@/lib/format/date'
 import { formatQty } from '@/lib/format/number'
-import { Button } from '@/components/ui/button'
 import { StatusBadge } from '@/components/status-badge'
 import { AttachmentsPanel } from '@/components/attachments-panel'
 import { DocumentSigningCard } from '@/features/signing/components/SignedDocumentsPanel'
@@ -453,9 +452,6 @@ export function Component() {
       <SectionCard title={t('audit')} className="mt-5">
         <AuditTrail entityType="stock_receipt" entityId={id} />
       </SectionCard>
-      <Button variant="link" asChild className="mt-2 px-0">
-        <Link to="/stock/receipts">{t('backToList')}</Link>
-      </Button>
     </>
   )
 }

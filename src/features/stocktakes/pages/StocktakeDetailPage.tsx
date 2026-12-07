@@ -52,6 +52,7 @@ import { useCan } from '@/app/guards/useCan'
 import { useAuthStore } from '@/stores/auth.store'
 import { ADM, STAFF } from '@/routes/roles'
 import { isApiError, messageFor } from '@/api/errors'
+import { shortId, useDepartmentLookup, useUserLookup, useWarehouseNames } from '@/api/lookups'
 import * as api from '../api'
 import type { StocktakeCountsResult, StocktakePackageItem } from '../api'
 import { addBatch, clearBatch, loadBatch } from '../batch'
@@ -328,9 +329,27 @@ export function Component() {
   const extraForm = useForm({ defaultValues: { itemId: '' } })
   const compareForm = useForm({ defaultValues: { withSessionId: '' } })
   const { confirm, dialog } = useConfirm()
+  const warehouseNames = useWarehouseNames()
+  const departmentNames = useDepartmentLookup()
+  const userNames = useUserLookup(isAdm)
+  const currentUser = useAuthStore((state) => state.user)
   if (detail.isPending) return <DetailSkeleton label={t('loading')} />
   if (detail.error) return <ErrorState error={detail.error} onRetry={() => void detail.refetch()} />
   const row = detail.data
+  // Phạm vi/người tạo chỉ có id → tra tên (kho, khoa, người dùng) thay vì hiện mã rút gọn.
+  const scopeName = row.scopeId
+    ? ((row.scopeType === 'warehouse'
+        ? warehouseNames.get(row.scopeId)
+        : row.scopeType === 'department'
+          ? departmentNames.get(row.scopeId)
+          : undefined) ?? shortId(row.scopeId))
+    : null
+  const scopeLabel = `${enumLabel(stocktakeScopeLabels, row.scopeType)}${scopeName ? ` · ${scopeName}` : ''}`
+  const createdByName = row.createdBy
+    ? (userNames.get(row.createdBy) ??
+      (row.createdBy === currentUser?.id ? currentUser?.fullName : undefined) ??
+      shortId(row.createdBy))
+    : null
   const assignments = row.assignments as Array<{ userId?: string }>
   const canCount = isAdm || assignments.some((assignment) => assignment.userId === userId)
   const run = async (title: string, action: () => Promise<unknown>) => {
@@ -517,10 +536,7 @@ export function Component() {
         badge={<StatusBadge value={row.status} map={stocktakeStatusMap} />}
         meta={
           <>
-            <PageMeta icon={<Warehouse />}>
-              {enumLabel(stocktakeScopeLabels, row.scopeType)}
-              {row.scopeId ? ` · ${row.scopeId.slice(0, 8)}` : ''}
-            </PageMeta>
+            <PageMeta icon={<Warehouse />}>{scopeLabel}</PageMeta>
             {row.snapshotAt && (
               <PageMeta icon={<CalendarClock />}>
                 {t('snapshotAt')}: {formatDateTime(row.snapshotAt)}
@@ -878,13 +894,13 @@ export function Component() {
                 { label: t('code'), value: row.code },
                 {
                   label: t('scope'),
-                  value: `${enumLabel(stocktakeScopeLabels, row.scopeType)}${row.scopeId ? ` · ${row.scopeId.slice(0, 8)}` : ''}`,
+                  value: scopeLabel,
                 },
                 {
                   label: t('snapshotAt'),
                   value: row.snapshotAt ? formatDateTime(row.snapshotAt) : null,
                 },
-                { label: t('createdBy'), value: row.createdBy?.slice(0, 8) },
+                { label: t('createdBy'), value: createdByName },
               ]}
             />
           </SectionCard>

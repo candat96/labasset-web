@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from '@/lib/toast'
 import { Download, Loader2, Plus, Search, Upload } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
+import { Input as AntInput } from 'antd'
 import {
   Select,
   SelectContent,
@@ -118,19 +118,13 @@ export function Component() {
         toolbarLeft={
           <FilterBar>
             <FilterField label={tc('actions.search')}>
-              <div className="relative">
-                <Search
-                  className="text-muted-foreground absolute top-1/2 left-2 size-4 -translate-y-1/2"
-                  aria-hidden
-                />
-                <Input
-                  className="pl-8"
-                  placeholder={tc('actions.search')}
-                  aria-label={tc('actions.search')}
-                  value={table.inputQ}
-                  onChange={(e) => table.setQ(e.target.value)}
-                />
-              </div>
+              <AntInput
+                prefix={<Search className="text-muted-foreground size-4" aria-hidden />}
+                placeholder={tc('actions.search')}
+                aria-label={tc('actions.search')}
+                value={table.inputQ}
+                onChange={(e) => table.setQ(e.target.value)}
+              />
             </FilterField>
             <FilterField label={t('filter.status')}>
               <Select

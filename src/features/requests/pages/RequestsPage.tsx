@@ -1,5 +1,6 @@
 import { enumLabel, requestTypeLabels } from '@/lib/enum-labels'
 import { useMemo, useState } from 'react'
+import { TriangleAlert } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
@@ -127,7 +128,11 @@ export function Component() {
         // Trước đây in thẳng uuid ra cột máy.
         cell: ({ row }) => row.original.equipmentName ?? row.original.equipmentCode ?? '—',
       },
-      { accessorKey: 'departmentName', header: 'Khoa/Phòng ban' },
+      {
+        accessorKey: 'departmentName',
+        header: 'Khoa/Phòng ban',
+        meta: { label: 'Khoa/Phòng ban', className: 'min-w-[180px]' },
+      },
       { accessorKey: 'requesterName', header: t('requester') },
       {
         accessorKey: 'priority',
@@ -157,6 +162,7 @@ export function Component() {
       {
         accessorKey: 'itemCount',
         header: t('itemCount'),
+        meta: { label: t('itemCount'), align: 'right' },
       },
       {
         accessorKey: 'createdAt',
@@ -169,7 +175,15 @@ export function Component() {
         cell: ({ row }) => (
           <span className="inline-flex items-center gap-1">
             <StatusBadge value={row.original.status} map={requestStatusMap} />
-            {(row.original.quotaExceeded || row.original.partiallyIssued) && '⚠'}
+            {(row.original.quotaExceeded || row.original.partiallyIssued) && (
+              <TriangleAlert
+                className="text-warning size-4"
+                role="img"
+                aria-label={row.original.quotaExceeded ? t('quotaExceeded') : '⚠'}
+              >
+                <title>{row.original.quotaExceeded ? t('quotaExceeded') : '⚠'}</title>
+              </TriangleAlert>
+            )}
           </span>
         ),
       },

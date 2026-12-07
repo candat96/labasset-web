@@ -71,6 +71,7 @@ i18n.addResourceBundle(
 
     // Trang cấu hình nhà cung cấp (quản trị)
     configTitle: 'Cấu hình nhà cung cấp ký số',
+    configCardTitle: 'Kết nối nhà cung cấp',
     configHint: 'Cấu hình dùng chung cho cả bệnh viện. Chỉ quản trị viện xem và sửa được màn này.',
     provider: 'Nhà cung cấp',
     baseUrl: 'Địa chỉ API nhà cung cấp',

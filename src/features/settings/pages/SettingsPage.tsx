@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@/lib/toast'
+import { Grid } from 'antd'
 import { Collapsible as CollapsiblePrimitive } from 'radix-ui'
 import { PageHeader } from '@/components/page/PageHeader'
 import { SectionCard } from '@/components/page/SectionCard'
@@ -15,6 +16,7 @@ import {
   Bot,
   Braces,
   Building2,
+  ChevronDown,
   DatabaseZap,
   Gauge,
   GitBranch,
@@ -22,6 +24,7 @@ import {
   Loader2,
 } from 'lucide-react'
 import { ErrorState } from '@/components/page/ErrorState'
+import { StatusBadge } from '@/components/page/StatusBadge'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Form } from '@/components/ui/form'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
@@ -235,6 +238,8 @@ export function Component() {
   const settings = useSettings()
   const [params, setParams] = useSearchParams()
   const tab = TABS.find((item) => item === params.get('tab')) ?? 'hospital'
+  // Thanh tab dọc bên trái chỉ khi màn đủ rộng; điện thoại/tablet dùng tab ngang cuộn được.
+  const wide = Grid.useBreakpoint().lg === true
   const form = useForm<SettingsForm>({
     resolver: zodResolver(settingsSchema),
     defaultValues: values({}),
@@ -460,8 +465,8 @@ export function Component() {
       <Form {...form}>
         <form className="space-y-4" noValidate onSubmit={form.handleSubmit(submit)}>
           <Tabs
-            orientation="vertical"
-            className="items-start gap-5 lg:grid lg:grid-cols-[220px_minmax(0,1fr)]"
+            orientation={wide ? 'vertical' : 'horizontal'}
+            className="gap-4 lg:grid lg:grid-cols-[auto_minmax(0,1fr)] lg:items-start lg:gap-5"
             value={tab}
             onValueChange={(value) => {
               const next = new URLSearchParams(params)
@@ -643,7 +648,7 @@ export function Component() {
               <TabsContent
                 value="alerts"
                 forceMount
-                className="grid gap-4 sm:grid-cols-2 data-[state=inactive]:hidden"
+                className="space-y-4 data-[state=inactive]:hidden"
               >
                 <SectionCard title={t('tabs.alerts')}>
                   <div className="space-y-4">
@@ -687,18 +692,19 @@ export function Component() {
               </TabsContent>
               <TabsContent value="numbering" className="space-y-3">
                 <SectionCard title={t('tabs.numbering')}>
-                  <div className="space-y-4">
+                  <div className="divide-divider -my-2 divide-y">
                     {numberingTypes.map((type) => (
                       <div
                         key={type}
-                        className="border-divider grid items-end gap-3 rounded-md border p-4 sm:grid-cols-[180px_1fr_auto]"
+                        className="grid items-start gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[180px_minmax(0,1fr)_auto]"
                       >
-                        <label className="text-sm font-medium" htmlFor={`number-${type}`}>
+                        <label className="text-sm font-medium sm:pt-2" htmlFor={`number-${type}`}>
                           {t(`numbering.${type}`)}
                         </label>
-                        <div>
+                        <div className="min-w-0 space-y-1">
                           <Input
                             id={`number-${type}`}
+                            className="font-mono"
                             value={templates[type] ?? ''}
                             onChange={(event) =>
                               setTemplates((current) => ({
@@ -713,7 +719,7 @@ export function Component() {
                             </p>
                           )}
                           {previews[type] && (
-                            <output className="text-xs text-muted-foreground">
+                            <output className="text-muted-foreground block text-xs">
                               {t('numbering.previewSaved', { value: previews[type] })}
                             </output>
                           )}
@@ -748,7 +754,9 @@ export function Component() {
                 <SectionCard title={t('kpi.title')} description={t('kpi.hint')}>
                   <div className="space-y-4">
                     <fieldset className="border-divider space-y-3 rounded-md border p-4">
-                      <legend className="px-1 text-sm font-medium">{t('kpi.areaWeights')}</legend>
+                      <legend className="px-1.5 text-sm font-semibold">
+                        {t('kpi.areaWeights')}
+                      </legend>
                       <div className="grid gap-4 sm:grid-cols-3">
                         <NumberField
                           control={form.control}
@@ -776,7 +784,9 @@ export function Component() {
                       )}
                     </fieldset>
                     <fieldset className="border-divider space-y-4 rounded-md border p-4">
-                      <legend className="px-1 text-sm font-medium">{t('kpi.metricWeights')}</legend>
+                      <legend className="px-1.5 text-sm font-semibold">
+                        {t('kpi.metricWeights')}
+                      </legend>
                       <div className="space-y-2">
                         <p className="text-muted-foreground text-[12.5px] font-semibold uppercase">
                           {t('kpi.repair')}
@@ -903,24 +913,21 @@ export function Component() {
                     {aiStatus.data && (
                       <dl
                         role="group"
-                        className="border-divider grid gap-x-6 gap-y-2 rounded-md border p-4 text-[13px] sm:grid-cols-2 lg:grid-cols-4"
+                        className="bg-surface-2 grid gap-x-6 gap-y-3 rounded-md p-4 text-[13px] sm:grid-cols-2 xl:grid-cols-4"
                         aria-label={t('ai.statusTitle')}
                       >
                         <div>
                           <dt className="text-muted-foreground">{t('ai.statusState')}</dt>
-                          <dd
-                            className={
-                              aiStatus.data.enabled
-                                ? 'text-success-fg font-medium'
-                                : 'text-muted-foreground font-medium'
-                            }
-                          >
-                            {aiStatus.data.enabled ? t('ai.statusOn') : t('ai.statusOff')}
+                          <dd className="mt-1">
+                            <StatusBadge
+                              status={aiStatus.data.enabled ? 'success' : 'muted'}
+                              label={aiStatus.data.enabled ? t('ai.statusOn') : t('ai.statusOff')}
+                            />
                           </dd>
                         </div>
                         <div>
                           <dt className="text-muted-foreground">{t('ai.statusChat')}</dt>
-                          <dd className="font-medium break-all">
+                          <dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">
                             {aiStatus.data.chat
                               ? `${aiStatus.data.chat.protocol} · ${aiStatus.data.chat.baseUrlHost} · ${aiStatus.data.chat.model}`
                               : (aiStatus.data.model ?? '—')}
@@ -928,7 +935,7 @@ export function Component() {
                         </div>
                         <div>
                           <dt className="text-muted-foreground">{t('ai.statusEmbedding')}</dt>
-                          <dd className="font-medium break-all">
+                          <dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">
                             {aiStatus.data.embedding?.enabled
                               ? `${aiStatus.data.embedding.protocol} · ${aiStatus.data.embedding.model}`
                               : t('ai.statusEmbeddingOff')}
@@ -936,7 +943,7 @@ export function Component() {
                         </div>
                         <div>
                           <dt className="text-muted-foreground">{t('ai.statusBudget')}</dt>
-                          <dd className="font-medium">
+                          <dd className="mt-0.5 font-medium">
                             {aiStatus.data.budget?.monthlyTokenBudget
                               ? t('ai.statusBudgetValue', {
                                   used: (aiStatus.data.budget.used ?? 0).toLocaleString('vi-VN'),
@@ -962,7 +969,7 @@ export function Component() {
                     </div>
                     <div className="grid gap-4 md:grid-cols-2">
                       <fieldset className="border-divider space-y-3 rounded-md border p-4">
-                        <legend className="px-1 text-sm font-medium">{t('ai.chat')}</legend>
+                        <legend className="px-1.5 text-sm font-semibold">{t('ai.chat')}</legend>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className="space-y-2">
                             <Label htmlFor="ai-chat-protocol">{t('ai.protocol')}</Label>
@@ -1100,8 +1107,22 @@ export function Component() {
                           onOpenChange={setAdvancedOpen}
                         >
                           <CollapsiblePrimitive.Trigger asChild>
-                            <Button type="button" variant="ghost" size="sm" className="px-2">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="-ml-2 px-2"
+                              aria-expanded={advancedOpen}
+                            >
                               {t('ai.advanced')}
+                              <ChevronDown
+                                className={
+                                  advancedOpen
+                                    ? 'rotate-180 transition-transform'
+                                    : 'transition-transform'
+                                }
+                                aria-hidden
+                              />
                             </Button>
                           </CollapsiblePrimitive.Trigger>
                           <CollapsiblePrimitive.Content className="space-y-2 pt-1">
@@ -1135,7 +1156,9 @@ export function Component() {
                         </CollapsiblePrimitive.Root>
                       </fieldset>
                       <fieldset className="border-divider space-y-3 rounded-md border p-4">
-                        <legend className="px-1 text-sm font-medium">{t('ai.embedding')}</legend>
+                        <legend className="px-1.5 text-sm font-semibold">
+                          {t('ai.embedding')}
+                        </legend>
                         <div className="grid gap-3 sm:grid-cols-2">
                           <div className="space-y-2">
                             <Label htmlFor="ai-embedding-protocol">
@@ -1402,7 +1425,7 @@ export function Component() {
           </Tabs>
           {canWrite && (
             <div className="bg-background/90 border-divider sticky bottom-0 z-10 -mx-1 mt-6 flex items-center justify-end gap-2 border-t px-1 py-3 backdrop-blur">
-              <Button type="submit" disabled={mutation.isPending}>
+              <Button type="submit" disabled={mutation.isPending} loading={mutation.isPending}>
                 {t('save')}
               </Button>
             </div>

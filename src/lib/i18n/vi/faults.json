@@ -15,7 +15,7 @@
     "status": "Trạng thái",
     "viewCount": "Lượt xem",
     "helpful": "Hữu ích",
-    "version": "Version",
+    "version": "Phiên bản",
     "updatedAt": "Cập nhật"
   },
   "filters": {
@@ -48,8 +48,8 @@
     "noParts": "Chưa có linh kiện",
     "documents": "Tài liệu",
     "feedback": "Phản hồi",
-    "helpful": "👍 Hữu ích",
-    "notHelpful": "👎 Không hữu ích",
+    "helpful": "Hữu ích",
+    "notHelpful": "Không hữu ích",
     "comment": "Góp ý",
     "commentPlaceholder": "Góp ý (không bắt buộc)",
     "versions": "Lịch sử phiên bản",

@@ -1985,41 +1985,44 @@ function CountersTab({ id, canWrite }: { id: string; canWrite: boolean }) {
           `${(index / Math.max(points.length - 1, 1)) * 320},${80 - (value(point) / max) * 70}`,
       )
       .join(' ')
+  // Biểu đồ cần ≥ 2 lần ghi mới thành đường; ít hơn thì báo rõ thay vì để thẻ trống.
+  const chartEmpty = points.length < 2
+  const chart = (
+    label: string,
+    tone: string,
+    value: (point: (typeof points)[number]) => number,
+    max: number,
+  ) => (
+    <SectionCard title={label} bodyClassName="pt-0">
+      {chartEmpty ? (
+        <div className="bg-surface-2 text-muted-foreground flex h-24 items-center justify-center rounded-md px-4 text-center text-[13px]">
+          {t('counters.chartEmpty', { defaultValue: 'Cần ít nhất 2 lần ghi bộ đếm để vẽ biểu đồ' })}
+        </div>
+      ) : (
+        <svg viewBox="0 0 320 80" className="w-full" role="img" aria-label={label}>
+          <line x1="0" y1="80" x2="320" y2="80" className="stroke-border" strokeWidth="1" />
+          <polyline
+            fill="none"
+            className={tone}
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinejoin="round"
+            points={line(value, max)}
+          />
+        </svg>
+      )}
+    </SectionCard>
+  )
   return (
-    <>
+    <div className="space-y-5">
       <div className="grid gap-5 md:grid-cols-2">
-        <SectionCard title={t('counters.runHoursChart')} bodyClassName="pt-0">
-          <svg
-            viewBox="0 0 320 80"
-            className="w-full"
-            role="img"
-            aria-label={t('counters.runHoursChart')}
-          >
-            <polyline
-              fill="none"
-              className="text-primary"
-              stroke="currentColor"
-              strokeWidth="2"
-              points={line((point) => Number(point.runHours ?? 0), maxH)}
-            />
-          </svg>
-        </SectionCard>
-        <SectionCard title={t('counters.testCountChart')} bodyClassName="pt-0">
-          <svg
-            viewBox="0 0 320 80"
-            className="w-full"
-            role="img"
-            aria-label={t('counters.testCountChart')}
-          >
-            <polyline
-              fill="none"
-              className="text-info"
-              stroke="currentColor"
-              strokeWidth="2"
-              points={line((point) => point.testCount ?? 0, maxT)}
-            />
-          </svg>
-        </SectionCard>
+        {chart(
+          t('counters.runHoursChart'),
+          'text-primary',
+          (point) => Number(point.runHours ?? 0),
+          maxH,
+        )}
+        {chart(t('counters.testCountChart'), 'text-info', (point) => point.testCount ?? 0, maxT)}
       </div>
       <SectionCard
         title={t('tabs.counters')}
@@ -2090,7 +2093,7 @@ function CountersTab({ id, canWrite }: { id: string; canWrite: boolean }) {
           <TextField control={form.control} name="note" label={t('counters.note')} />
         </FormDialog>
       </SectionCard>
-    </>
+    </div>
   )
 }
 

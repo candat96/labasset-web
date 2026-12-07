@@ -2,14 +2,7 @@ import { useState } from 'react'
 import { useParams, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import {
-  BarChart3,
-  ClipboardList,
-  Clock,
-  Coins,
-  ListChecks,
-  SkipForward,
-} from 'lucide-react'
+import { BarChart3, ClipboardList, Clock, Coins, ListChecks, SkipForward } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { PageHeader, PageMeta } from '@/components/page/PageHeader'
 import { SectionCard } from '@/components/page/SectionCard'
@@ -51,7 +44,7 @@ function MetricBar({ label, value }: { label: string; value: number | null }) {
         <span className="text-muted-foreground">{label}</span>
         <span className="font-semibold tabular-nums">{num(value, 1)}</span>
       </div>
-      <Progress value={value ?? 0} />
+      <Progress value={value ?? 0} indicatorClassName="bg-primary" />
     </div>
   )
 }
@@ -67,7 +60,7 @@ function AreaScoreRow({ label, score }: { label: string; score: KpiAreaScore | n
           <span className="text-subtle">—</span>
         )}
       </div>
-      <Progress value={score?.score ?? 0} />
+      <Progress value={score?.score ?? 0} indicatorClassName="bg-primary" />
       {score && (
         <p className="text-subtle text-[12px] tabular-nums">
           {formatNumber(score.credits, 1)} công · {score.items} việc · {score.skipped} bỏ qua
@@ -146,7 +139,7 @@ export function Component() {
         back="/performance"
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <KpiCard
           title={t('user.total')}
           value={num(person.total, 1)}

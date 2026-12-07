@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import Big from 'big.js'
 import { toast } from '@/lib/toast'
+import { Plus, Trash2 } from 'lucide-react'
 import { SectionCard } from '@/components/page/SectionCard'
 import { PageHeader } from '@/components/page/PageHeader'
 import { FormFooter } from '@/components/page/FormFooter'
@@ -270,6 +271,7 @@ export function Component() {
                 size="sm"
                 onClick={() => items.append({ supplyId: '', quantity: '1', lotId: null })}
               >
+                <Plus aria-hidden />
                 {t('addLine')}
               </Button>
             }
@@ -391,8 +393,10 @@ export function Component() {
                     type="button"
                     variant="ghost"
                     size="sm"
+                    className="text-destructive"
                     onClick={() => items.remove(index)}
                   >
+                    <Trash2 aria-hidden />
                     {t('removeLine')}
                   </Button>
                 </div>

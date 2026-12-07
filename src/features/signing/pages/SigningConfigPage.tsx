@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@/lib/toast'
-import { Eye, EyeOff, Loader2, ShieldCheck, ShieldX } from 'lucide-react'
+import { Eye, EyeOff, Loader2, ShieldX } from 'lucide-react'
 import { messageFor } from '@/api/errors'
 import { PageHeader } from '@/components/page/PageHeader'
 import { SectionCard } from '@/components/page/SectionCard'
@@ -117,7 +117,7 @@ export function Component() {
 
       <form onSubmit={onSubmit}>
         <SectionCard
-          title={t('configTitle')}
+          title={t('configCardTitle')}
           actions={
             data && (
               <Badge variant={data.passwordSet ? 'success' : 'outline'}>
@@ -224,12 +224,6 @@ export function Component() {
                 {save.isPending && <Loader2 className="animate-spin" aria-hidden />}
                 {t('saveConfig')}
               </>
-            }
-            extra={
-              <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
-                <ShieldCheck className="size-3.5" aria-hidden />
-                {t('configHint')}
-              </span>
             }
           />
         </SectionCard>

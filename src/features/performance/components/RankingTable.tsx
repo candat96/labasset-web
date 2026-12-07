@@ -194,8 +194,9 @@ export function RankingTable({
                           <Progress
                             className="max-w-28"
                             value={row.total ?? 0}
+                            // antd Progress mặc định tô `colorInfo` (xanh dương) — dùng màu brand.
                             indicatorClassName={
-                              row.insufficient ? 'bg-muted-foreground' : undefined
+                              row.insufficient ? 'bg-muted-foreground' : 'bg-primary'
                             }
                           />
                           <span className="w-10 text-right text-[13px] font-semibold tabular-nums">

@@ -95,7 +95,7 @@ export function Component() {
               <Button
                 type="submit"
                 size="lg"
-                className="mt-1 w-full text-[14px] font-semibold shadow-[0_6px_16px_-6px_rgb(41_119_255/0.6)]"
+                className="mt-1 w-full text-[14px] font-semibold shadow-[0_6px_16px_-6px_rgb(10_107_69/0.55)]"
                 disabled={loginMut.isPending}
               >
                 {loginMut.isPending && <Loader2 className="animate-spin" aria-hidden />}

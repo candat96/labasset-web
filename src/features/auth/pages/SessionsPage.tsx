@@ -1,23 +1,43 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { LogOut } from 'lucide-react'
+import { Table, Tooltip, type TableColumnsType } from 'antd'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
 import { PageHeader } from '@/components/page/PageHeader'
 import { ConfirmDialog } from '@/components/page/ConfirmDialog'
 import { EmptyState } from '@/components/page/EmptyState'
 import { ErrorState } from '@/components/page/ErrorState'
 import { formatDateTime, formatRelative } from '@/lib/format/date'
 import { useLogoutAll, useRevokeSession, useSessions } from '../hooks'
+
+type Session = NonNullable<ReturnType<typeof useSessions>['data']>[number]
+
+/** Tên thiết bị dễ đọc từ chuỗi User-Agent ("Edge · Windows"); không nhận ra thì trả nguyên chuỗi. */
+function deviceName(ua: string) {
+  const browser = /Edg\//.test(ua)
+    ? 'Edge'
+    : /OPR\//.test(ua)
+      ? 'Opera'
+      : /Firefox\//.test(ua)
+        ? 'Firefox'
+        : /Chrome\//.test(ua)
+          ? 'Chrome'
+          : /Safari\//.test(ua)
+            ? 'Safari'
+            : null
+  const os = /Windows/.test(ua)
+    ? 'Windows'
+    : /Android/.test(ua)
+      ? 'Android'
+      : /iPhone|iPad|iPod/.test(ua)
+        ? 'iOS'
+        : /Mac OS X/.test(ua)
+          ? 'macOS'
+          : /Linux/.test(ua)
+            ? 'Linux'
+            : null
+  return browser ? [browser, os].filter(Boolean).join(' · ') : ua
+}
 
 export function Component() {
   const { t } = useTranslation('auth')
@@ -27,6 +47,56 @@ export function Component() {
   const logoutAll = useLogoutAll()
   const [target, setTarget] = useState<string | null>(null)
   const [confirmAll, setConfirmAll] = useState(false)
+
+  const columns: TableColumnsType<Session> = [
+    {
+      key: 'device',
+      title: t('sessions.device'),
+      width: 260,
+      render: (_, s) =>
+        s.deviceInfo ? (
+          <Tooltip title={s.deviceInfo}>
+            <span className="font-medium">{deviceName(s.deviceInfo)}</span>
+          </Tooltip>
+        ) : (
+          <span className="text-muted-foreground">{t('sessions.unknownDevice')}</span>
+        ),
+    },
+    { key: 'ip', title: t('sessions.ip'), render: (_, s) => s.ip ?? '—' },
+    {
+      key: 'createdAt',
+      title: t('sessions.createdAt'),
+      className: 'tabular-nums',
+      render: (_, s) => formatDateTime(s.createdAt),
+    },
+    {
+      key: 'lastUsedAt',
+      title: t('sessions.lastUsedAt'),
+      render: (_, s) => (s.lastUsedAt ? formatRelative(s.lastUsedAt) : '—'),
+    },
+    {
+      key: 'expiresAt',
+      title: t('sessions.expiresAt'),
+      className: 'tabular-nums',
+      render: (_, s) => formatDateTime(s.expiresAt),
+    },
+    {
+      key: 'actions',
+      title: '',
+      align: 'right',
+      width: 1,
+      render: (_, s) => (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="text-destructive"
+          onClick={() => setTarget(s.id)}
+        >
+          {t('sessions.revoke')}
+        </Button>
+      ),
+    },
+  ]
 
   return (
     <>
@@ -39,51 +109,28 @@ export function Component() {
           </Button>
         }
       />
-      <Card>
-        <CardContent className="p-0">
-          {sessions.isPending ? (
-            <div className="space-y-2 p-4" aria-busy>
-              <Skeleton className="h-9" />
-              <Skeleton className="h-9" />
-            </div>
-          ) : sessions.isError ? (
-            <ErrorState error={sessions.error} onRetry={() => void sessions.refetch()} />
-          ) : sessions.data.length === 0 ? (
-            <EmptyState title={t('sessions.empty')} />
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t('sessions.device')}</TableHead>
-                  <TableHead>{t('sessions.ip')}</TableHead>
-                  <TableHead>{t('sessions.createdAt')}</TableHead>
-                  <TableHead>{t('sessions.lastUsedAt')}</TableHead>
-                  <TableHead>{t('sessions.expiresAt')}</TableHead>
-                  <TableHead className="w-0" />
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {sessions.data.map((s) => (
-                  <TableRow key={s.id}>
-                    <TableCell className="max-w-72 truncate">
-                      {s.deviceInfo ?? t('sessions.unknownDevice')}
-                    </TableCell>
-                    <TableCell>{s.ip ?? '—'}</TableCell>
-                    <TableCell>{formatDateTime(s.createdAt)}</TableCell>
-                    <TableCell>{s.lastUsedAt ? formatRelative(s.lastUsedAt) : '—'}</TableCell>
-                    <TableCell>{formatDateTime(s.expiresAt)}</TableCell>
-                    <TableCell>
-                      <Button variant="ghost" size="sm" onClick={() => setTarget(s.id)}>
-                        {t('sessions.revoke')}
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      <div className="bg-card shadow-card overflow-hidden rounded-md">
+        {sessions.isError ? (
+          <ErrorState error={sessions.error} onRetry={() => void sessions.refetch()} />
+        ) : (
+          <Table<Session>
+            size="middle"
+            rowKey="id"
+            columns={columns}
+            dataSource={sessions.data ?? []}
+            loading={sessions.isPending}
+            pagination={false}
+            scroll={{ x: 'max-content' }}
+            locale={{
+              emptyText: sessions.isPending ? (
+                <div className="h-24" aria-busy />
+              ) : (
+                <EmptyState title={t('sessions.empty')} />
+              ),
+            }}
+          />
+        )}
+      </div>
       <ConfirmDialog
         open={target !== null}
         onOpenChange={(o) => !o && setTarget(null)}

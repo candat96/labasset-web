@@ -259,6 +259,7 @@ export function Component() {
               actions={
                 <Button
                   type="button"
+                  variant="outline"
                   size="sm"
                   onClick={() => items.append({ supplyId: '', qtyRequested: '0', note: '' })}
                 >
@@ -308,6 +309,7 @@ export function Component() {
                       type="button"
                       variant="ghost"
                       size="icon"
+                      className="text-destructive"
                       aria-label={`${t('removeLine')} ${index + 1}`}
                       onClick={() => items.remove(index)}
                     >

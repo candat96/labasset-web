@@ -153,6 +153,9 @@ export function DataTable<T>({
     return {
       key: column.id,
       align: meta?.align,
+      width: meta?.width,
+      ellipsis: meta?.ellipsis ? { showTitle: true } : undefined,
+      fixed: meta?.fixed,
       className: cn(meta?.align === 'right' && 'tabular-nums', meta?.className),
       sorter: canSort,
       sortOrder: canSort

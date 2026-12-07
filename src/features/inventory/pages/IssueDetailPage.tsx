@@ -285,9 +285,13 @@ export function Component() {
                         {lotId ? (
                           <Link
                             className="text-primary font-medium hover:underline"
-                            to={`/stock/lots?lotId=${lotId}`}
+                            to={
+                              lotNo
+                                ? `/stock/lots?lotId=${lotId}`
+                                : `/stock/lots?supplyId=${item.supplyId}&warehouseId=${row.warehouseId}`
+                            }
                           >
-                            {lotNo ?? t('lot')}
+                            {lotNo ?? t('viewLots')}
                           </Link>
                         ) : (
                           <span className="text-subtle">—</span>

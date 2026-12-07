@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { StatusBadge } from '@/components/status-badge'
 import { AsyncSelect } from '@/components/form/async-select'
-import { Archive, Eye, Pencil } from 'lucide-react'
+import { Archive, Eye, Pencil, ThumbsUp } from 'lucide-react'
 import { FilterPanel, FilterPanelField } from '@/components/page/FilterPanel'
 import { RowActions } from '@/components/page/RowActions'
 import { ConfirmDialog } from '@/components/page/ConfirmDialog'
@@ -149,11 +149,22 @@ export function Component() {
         header: t('columns.status'),
         cell: ({ row }) => <StatusBadge value={row.original.status} map={faultStatusMap} />,
       },
-      { accessorKey: 'viewCount', header: t('columns.viewCount') },
+      {
+        accessorKey: 'viewCount',
+        header: t('columns.viewCount'),
+        meta: { label: t('columns.viewCount'), align: 'right' },
+      },
       {
         id: 'helpful',
         header: t('columns.helpful'),
-        cell: ({ row }) => `👍 ${row.original.helpfulCount}`,
+        meta: { label: t('columns.helpful'), align: 'right' },
+        // Icon lucide thay emoji 👍 (emoji vẽ khác nhau theo hệ điều hành, lệch tông màu).
+        cell: ({ row }) => (
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <ThumbsUp className="text-success size-3.5" aria-hidden />
+            {row.original.helpfulCount}
+          </span>
+        ),
       },
       {
         accessorKey: 'version',

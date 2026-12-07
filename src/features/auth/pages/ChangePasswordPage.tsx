@@ -65,6 +65,7 @@ export function Component() {
                 control={form.control}
                 name="confirm"
                 label={t('change.confirm')}
+                placeholder={t('change.confirm')}
                 type="password"
                 autoComplete="new-password"
               />

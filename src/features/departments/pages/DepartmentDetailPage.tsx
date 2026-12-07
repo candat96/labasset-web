@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQuery } from '@tanstack/react-query'
 import type { ColumnDef } from '@tanstack/react-table'
-import { DoorOpen, MapPin, Phone, Users } from 'lucide-react'
+import { DoorOpen, Hash, MapPin, Phone } from 'lucide-react'
 import { DetailLayout } from '@/components/detail-layout'
 import { DataTable, useServerTable } from '@/components/data-table'
 import { FilterBar } from '@/components/filter-bar'
@@ -145,7 +145,7 @@ export function Component() {
       badge={<StatusBadge value={row.isActive ? 'active' : 'inactive'} map={commonStatusMap} />}
       meta={
         <>
-          <PageMeta icon={<Users />}>{row.code}</PageMeta>
+          <PageMeta icon={<Hash />}>{row.code}</PageMeta>
           {row.location && <PageMeta icon={<MapPin />}>{row.location}</PageMeta>}
           {row.phone && <PageMeta icon={<Phone />}>{row.phone}</PageMeta>}
         </>

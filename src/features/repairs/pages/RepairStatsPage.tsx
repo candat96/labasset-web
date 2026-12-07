@@ -157,7 +157,7 @@ export function Component() {
         </FilterField>
       </FilterBar>
       {error && <ErrorState error={error} onRetry={retry} />}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
         <KpiCard
           title={t('stats.tickets')}
           value={totals?.tickets ?? '—'}

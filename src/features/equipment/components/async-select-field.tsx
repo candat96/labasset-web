@@ -17,6 +17,7 @@ export function AsyncSelectField<T extends FieldValues>({
   resolveOption,
   clearable,
   disabled,
+  required,
 }: {
   control: Control<T>
   name: FieldPath<T>
@@ -27,6 +28,8 @@ export function AsyncSelectField<T extends FieldValues>({
   resolveOption?: AsyncSelectProps['resolveOption']
   clearable?: boolean
   disabled?: boolean
+  /** Hiện dấu * cạnh nhãn (tên truy cập của ô vẫn là `label`). */
+  required?: boolean
 }) {
   return (
     <FormField
@@ -44,6 +47,7 @@ export function AsyncSelectField<T extends FieldValues>({
             resolveOption={resolveOption}
             clearable={clearable}
             disabled={disabled}
+            required={required}
           />
           <FormMessage />
         </FormItem>

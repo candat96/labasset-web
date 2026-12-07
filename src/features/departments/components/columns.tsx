@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import type { ColumnDef } from '@tanstack/react-table'
 import type { TFunction } from 'i18next'
-import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
+import { MoreHorizontal, Pencil, Trash2, Users } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -15,7 +15,11 @@ import type { Department } from '../types'
 
 function UserCount({ id }: { id: string }) {
   return (
-    <Link className="text-primary hover:underline" to={`/admin/departments/${id}?tab=users`}>
+    <Link
+      className="text-primary inline-flex items-center gap-1 whitespace-nowrap hover:underline"
+      to={`/admin/departments/${id}?tab=users`}
+    >
+      <Users className="size-3.5" aria-hidden />
       Xem người dùng
     </Link>
   )
@@ -37,25 +41,18 @@ export function buildColumns({
 }): ColumnDef<Department>[] {
   const cols: ColumnDef<Department>[] = [
     {
-      id: 'userCount',
-      header: 'Số người dùng',
-      cell: ({ row }) => <UserCount id={row.original.id} />,
-    },
-    {
       accessorKey: 'code',
       header: t('fields.code'),
-      meta: { label: t('fields.code'), className: 'w-32' },
-      cell: ({ getValue }) => (
-        <code className="bg-muted rounded border px-1 font-mono text-xs">{getValue<string>()}</code>
-      ),
+      meta: { label: t('fields.code'), className: 'w-28 whitespace-nowrap' },
+      cell: ({ getValue }) => <code className="font-mono text-xs">{getValue<string>()}</code>,
     },
     {
       accessorKey: 'name',
       header: t('fields.name'),
-      meta: { label: t('fields.name') },
+      meta: { label: t('fields.name'), className: 'min-w-48' },
       cell: ({ row }) => (
         <Link
-          className="text-primary font-medium hover:underline"
+          className="text-primary font-medium whitespace-nowrap hover:underline"
           to={`/admin/departments/${row.original.id}`}
         >
           {row.original.name}
@@ -80,14 +77,21 @@ export function buildColumns({
     {
       accessorKey: 'phone',
       header: t('fields.phone'),
-      meta: { label: t('fields.phone') },
+      meta: { label: t('fields.phone'), className: 'whitespace-nowrap tabular-nums' },
       cell: ({ getValue }) => getValue<string | null>() ?? '—',
     },
     {
       accessorKey: 'location',
       header: t('fields.location'),
-      meta: { label: t('fields.location') },
+      meta: { label: t('fields.location'), className: 'whitespace-nowrap' },
       cell: ({ getValue }) => getValue<string | null>() ?? '—',
+    },
+    {
+      // Lối tắt sang tab Người dùng của khoa (API danh sách không trả số người dùng).
+      id: 'userCount',
+      header: 'Người dùng',
+      meta: { label: 'Người dùng', className: 'whitespace-nowrap' },
+      cell: ({ row }) => <UserCount id={row.original.id} />,
     },
     {
       accessorKey: 'isActive',

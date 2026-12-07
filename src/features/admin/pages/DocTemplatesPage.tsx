@@ -39,7 +39,7 @@ import {
 } from '../api/doc-templates'
 
 /**
- * Tên tiếng Việt cho 7 loại chứng từ. Danh sách API trả `name = null` khi đang dùng
+ * Tên tiếng Việt cho các loại chứng từ. Danh sách API trả `name = null` khi đang dùng
  * mẫu gốc (tên thật chỉ có ở mẫu viện tự lưu), nên màn phải tự có nhãn hiển thị.
  */
 const DOC_TYPE_LABELS: Record<string, string> = {
@@ -50,6 +50,7 @@ const DOC_TYPE_LABELS: Record<string, string> = {
   'stock.issue': 'Phiếu xuất kho',
   'stocktake.result': 'Biên bản kiểm kê',
   'demand.proposal': 'Phiếu đề nghị cấp vật tư',
+  'equipment.passport': 'Lý lịch máy',
 }
 
 const docTypeLabel = (docType: string) => DOC_TYPE_LABELS[docType] ?? docType
@@ -669,7 +670,7 @@ function TableFields({
       <div className="space-y-2">
         <span className="text-foreground block text-[13px] leading-5">{t('tableColumns')}</span>
         {block.columns.map((column, index) => (
-          <div key={column.key} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div key={column.key} className="grid grid-cols-[minmax(0,1fr)_88px] items-center gap-2">
             <Input
               aria-label={`${t('label')} ${column.key}`}
               value={column.label}
@@ -682,7 +683,9 @@ function TableFields({
                 })
               }
             />
-            <span className="text-muted-foreground self-center text-xs">{column.key}</span>
+            <span className="text-muted-foreground truncate font-mono text-xs" title={column.key}>
+              {column.key}
+            </span>
           </div>
         ))}
       </div>

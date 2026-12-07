@@ -149,6 +149,7 @@ export function Component() {
       {
         id: 'lines',
         header: t('lineCount'),
+        meta: { label: t('lineCount'), align: 'right' },
         cell: ({ row }) => {
           const r = row.original as { items?: unknown[]; itemCount?: number }
           const n = r.itemCount ?? r.items?.length
@@ -234,6 +235,8 @@ export function Component() {
       >
         <DataTable
           tableId="stock-transfers"
+          // API danh sách chưa trả số dòng → ẩn mặc định (vẫn bật lại được ở menu Cột).
+          initialVisibility={{ lines: false }}
           columns={columns}
           data={(list.data?.items ?? []) as TransferRow[]}
           total={list.data?.total ?? 0}

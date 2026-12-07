@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useState } from 'react'
 import { ImageIcon, Trash2 } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -210,77 +211,93 @@ export function AttachmentsPanel({
           {messageFor(list.error)} <Button onClick={() => void list.refetch()}>Thử lại</Button>
         </div>
       )}
-      {groups.map((kind) => (
-        <section key={kind.value} className="space-y-2">
-          {!photosOnly && (
-            <h3 className="text-muted-foreground text-[12.5px] font-semibold tracking-[0.04em] uppercase">
-              {kind.label}
-            </h3>
-          )}
-          <ul
-            className={
-              kind.value === 'photo'
-                ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
-                : 'space-y-2'
-            }
+      {/* Các loại tài liệu xếp lưới (không chồng dọc từng khung nửa bề ngang) để trang chi tiết
+          không dài lê thê; khối Ảnh chiếm trọn hàng vì có lưới ảnh riêng. */}
+      <div className="grid gap-x-5 gap-y-4 md:grid-cols-2 xl:grid-cols-3">
+        {groups.map((kind) => (
+          <section
+            key={kind.value}
+            className={cn(
+              'min-w-0 space-y-2',
+              (photosOnly || kind.value === 'photo') && 'md:col-span-2 xl:col-span-3',
+            )}
           >
-            {list.data
-              ?.filter((r) => r.kind === kind.value)
-              .map((row) => (
-                <AttachmentItem
-                  key={row.id}
-                  row={row}
-                  grid={kind.value === 'photo'}
-                  canWrite={canWrite && !remove.isPending}
-                  remove={async () => {
-                    if (
-                      (await confirm({
-                        title: `Xoá ${row.label ?? kind.label}?`,
-                        destructive: true,
-                      })) !== false
-                    )
-                      remove.mutate(row.id)
-                  }}
-                />
-              ))}
-          </ul>
-          {/* Nhãn là chính tên loại tài liệu, không thêm chữ "Thêm" — tiêu đề
+            {!photosOnly && (
+              <h3 className="text-muted-foreground text-[12.5px] font-semibold tracking-[0.04em] uppercase">
+                {kind.label}
+              </h3>
+            )}
+            <ul
+              className={
+                kind.value === 'photo'
+                  ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5'
+                  : 'space-y-2'
+              }
+            >
+              {list.data
+                ?.filter((r) => r.kind === kind.value)
+                .map((row) => (
+                  <AttachmentItem
+                    key={row.id}
+                    row={row}
+                    grid={kind.value === 'photo'}
+                    canWrite={canWrite && !remove.isPending}
+                    remove={async () => {
+                      if (
+                        (await confirm({
+                          title: `Xoá ${row.label ?? kind.label}?`,
+                          destructive: true,
+                        })) !== false
+                      )
+                        remove.mutate(row.id)
+                    }}
+                  />
+                ))}
+            </ul>
+            {/* Nhãn là chính tên loại tài liệu, không thêm chữ "Thêm" — tiêu đề
               khối đã nói đang ở loại nào. Ảnh cũng dùng khung vuông chọn tệp
               như các loại khác (bảng lỗi 2026-10-07, mục #20). */}
-          <div className="grid items-start gap-2 pt-1 sm:grid-cols-2">
-            {canWrite && kinds.some((k) => k.value === kind.value) && (
-              <FileField
-                label={kind.label}
-                accept={kind.value === 'photo' ? 'image/*' : undefined}
-                value={pending?.kind === kind.value ? pending.fileId : null}
-                disabled={attach.isPending}
-                onChange={(fileId) => {
-                  if (fileId) {
-                    const next = { fileId, kind: kind.value }
+            <div
+              className={cn(
+                'grid items-start gap-2 pt-1',
+                kind.value === 'photo' && 'sm:grid-cols-2 xl:grid-cols-3',
+              )}
+            >
+              {canWrite && kinds.some((k) => k.value === kind.value) && (
+                <FileField
+                  label={kind.label}
+                  hideLabel={!photosOnly}
+                  accept={kind.value === 'photo' ? 'image/*' : undefined}
+                  value={pending?.kind === kind.value ? pending.fileId : null}
+                  disabled={attach.isPending}
+                  onChange={(fileId) => {
+                    if (fileId) {
+                      const next = { fileId, kind: kind.value }
+                      setPending(next)
+                      attach.mutate(next)
+                    } else setPending(null)
+                  }}
+                />
+              )}
+              {canWrite && kind.value === 'photo' && (
+                <FileField
+                  label="Chụp ảnh tình trạng"
+                  accept="image/*"
+                  capture="environment"
+                  value={null}
+                  disabled={attach.isPending || pending !== null}
+                  onChange={(fileId) => {
+                    if (!fileId) return
+                    const next = { fileId, kind: 'photo' }
                     setPending(next)
                     attach.mutate(next)
-                  } else setPending(null)
-                }}
-              />
-            )}
-            {canWrite && kind.value === 'photo' && (
-              <FileField
-                label="Chụp ảnh tình trạng"
-                accept="image/*"
-                capture="environment"
-                value={null}
-                disabled={attach.isPending || pending !== null}
-                onChange={(fileId) => {
-                  if (!fileId) return
-                  const next = { fileId, kind: 'photo' }
-                  setPending(next)
-                  attach.mutate(next)
-                }}
-              />
-            )}
-          </div>
-        </section>
-      ))}
+                  }}
+                />
+              )}
+            </div>
+          </section>
+        ))}
+      </div>
       {pending && attach.isError && (
         <Button disabled={attach.isPending} onClick={() => attach.mutate(pending)}>
           Thử gắn lại tệp đã tải

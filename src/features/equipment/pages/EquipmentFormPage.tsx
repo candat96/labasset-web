@@ -256,6 +256,8 @@ export function Component() {
       />
       <Form {...form}>
         <form className="space-y-5" noValidate onSubmit={form.handleSubmit(submit)}>
+          {/* Chia nhóm theo các khối của trang chi tiết (chung · vị trí & phụ trách ·
+              mua sắm & bảo hành · thông số) thay vì một khối dài ~35 ô. */}
           <SectionCard title={t('sections.general')}>
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               <TextField
@@ -266,7 +268,7 @@ export function Component() {
                 disabled={editing}
                 transform={(value) => value.toUpperCase()}
               />
-              <TextField control={form.control} name="name" label={t('fields.name')} />
+              <TextField control={form.control} name="name" label={t('fields.name')} required />
               <TextField control={form.control} name="model" label={t('fields.model')} />
               <TextField control={form.control} name="serial" label={t('fields.serial')} />
               <TextField control={form.control} name="assetCode" label={t('fields.assetCode')} />
@@ -282,13 +284,24 @@ export function Component() {
               />
               <AsyncSelectField
                 control={form.control}
-                name="supplierId"
-                label={t('fields.supplier')}
-                queryKey="suppliers"
-                loadOptions={(q) => catalogOptions('suppliers', q)}
-                selectedOptions={catalogOption(company?.supplier)}
-                resolveOption={(value) => resolveCatalogItem('suppliers', value)}
+                name="groupId"
+                label={t('fields.groupEquipment')}
+                queryKey="equipment-groups"
+                loadOptions={(q) => catalogOptions('equipment-groups', q)}
+                selectedOptions={catalogOption(company?.group)}
+                resolveOption={(value) => resolveCatalogItem('equipment-groups', value)}
                 clearable
+              />
+              <SelectField
+                control={form.control}
+                name="criticality"
+                label={t('fields.criticality')}
+                placeholder={t('criticality.unset')}
+                emptyLabel={t('criticality.unset')}
+                options={EQUIPMENT_CRITICALITIES.map((value) => ({
+                  value,
+                  label: t(`criticality.${value}`),
+                }))}
               />
               <TextField
                 control={form.control}
@@ -301,16 +314,101 @@ export function Component() {
                 label={t('fields.manufactureYear')}
                 min={1900}
               />
-              <DateField
+              <TextField
                 control={form.control}
-                name="purchasedAt"
-                label={t('fields.purchasedAt')}
+                name="testTypes"
+                label={t('fields.testTypes')}
+                description={t('fields.testTypesHint')}
               />
-              <DateField control={form.control} name="receivedAt" label={t('fields.receivedAt')} />
-              <DateField
+              <NumberField
                 control={form.control}
-                name="commissionedAt"
-                label={t('fields.commissionedAt')}
+                name="throughputPerHour"
+                label={t('fields.throughputPerHour')}
+                min={0}
+              />
+              <div className="col-span-full">
+                <TextField control={form.control} name="notes" label={t('fields.notes')} />
+              </div>
+            </div>
+          </SectionCard>
+          <SectionCard title={t('sections.location', { defaultValue: 'Vị trí & phụ trách' })}>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {!editing && (
+                <AsyncSelectField
+                  control={form.control}
+                  name="departmentId"
+                  label={t('fields.department')}
+                  queryKey="departments"
+                  loadOptions={departmentOptions}
+                  selectedOptions={catalogOption(company?.department)}
+                  resolveOption={resolveDepartment}
+                  clearable
+                  required
+                />
+              )}
+              <div className="flex items-end gap-2">
+                <div className="min-w-0 flex-1">
+                  <AsyncSelectField
+                    control={form.control}
+                    name="roomId"
+                    label={t('fields.room')}
+                    queryKey={`rooms:${departmentId ?? ''}`}
+                    loadOptions={(q) => roomOptions(q, departmentId)}
+                    selectedOptions={catalogOption(company?.room)}
+                    resolveOption={resolveRoom}
+                    disabled={!departmentId}
+                    clearable
+                    required
+                  />
+                </div>
+                {canQuickRoom && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    aria-label={t('fields.roomAdd')}
+                    title={t('fields.roomAdd')}
+                    disabled={!departmentId}
+                    onClick={() => setRoomDialog(true)}
+                  >
+                    <Plus />
+                  </Button>
+                )}
+              </div>
+              <TextField control={form.control} name="location" label={t('fields.location')} />
+              <AsyncSelectField
+                control={form.control}
+                name="deptContactUserId"
+                label={t('fields.deptContact')}
+                queryKey="dept-users"
+                loadOptions={(q) => userOptions(q)}
+                selectedOptions={userOption(company?.deptContact)}
+                resolveOption={resolveUser}
+                clearable
+              />
+              <AsyncSelectField
+                control={form.control}
+                name="staffInChargeUserId"
+                label={t('fields.staffInCharge')}
+                queryKey="staff"
+                loadOptions={(q) => userOptions(q)}
+                selectedOptions={userOption(company?.staffInCharge)}
+                resolveOption={resolveUser}
+                clearable
+              />
+            </div>
+          </SectionCard>
+          <SectionCard title={t('overview.purchase', { defaultValue: 'Mua sắm & bảo hành' })}>
+            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              <AsyncSelectField
+                control={form.control}
+                name="supplierId"
+                label={t('fields.supplier')}
+                queryKey="suppliers"
+                loadOptions={(q) => catalogOptions('suppliers', q)}
+                selectedOptions={catalogOption(company?.supplier)}
+                resolveOption={(value) => resolveCatalogItem('suppliers', value)}
+                clearable
               />
               <AsyncSelectField
                 control={form.control}
@@ -325,6 +423,17 @@ export function Component() {
                 control={form.control}
                 name="originalValue"
                 label={t('fields.originalValue')}
+              />
+              <DateField
+                control={form.control}
+                name="purchasedAt"
+                label={t('fields.purchasedAt')}
+              />
+              <DateField control={form.control} name="receivedAt" label={t('fields.receivedAt')} />
+              <DateField
+                control={form.control}
+                name="commissionedAt"
+                label={t('fields.commissionedAt')}
               />
               <DateField
                 control={form.control}
@@ -370,103 +479,6 @@ export function Component() {
                 name="accumulatedDepreciation"
                 label={t('fields.accumulatedDepreciation')}
               />
-              <SelectField
-                control={form.control}
-                name="criticality"
-                label={t('fields.criticality')}
-                placeholder={t('criticality.unset')}
-                emptyLabel={t('criticality.unset')}
-                options={EQUIPMENT_CRITICALITIES.map((value) => ({
-                  value,
-                  label: t(`criticality.${value}`),
-                }))}
-              />
-              <AsyncSelectField
-                control={form.control}
-                name="groupId"
-                label={t('fields.groupEquipment')}
-                queryKey="equipment-groups"
-                loadOptions={(q) => catalogOptions('equipment-groups', q)}
-                selectedOptions={catalogOption(company?.group)}
-                resolveOption={(value) => resolveCatalogItem('equipment-groups', value)}
-                clearable
-              />
-              {!editing && (
-                <AsyncSelectField
-                  control={form.control}
-                  name="departmentId"
-                  label={t('fields.department')}
-                  queryKey="departments"
-                  loadOptions={departmentOptions}
-                  selectedOptions={catalogOption(company?.department)}
-                  resolveOption={resolveDepartment}
-                  clearable
-                />
-              )}
-              <div className="flex items-end gap-2">
-                <div className="min-w-0 flex-1">
-                  <AsyncSelectField
-                    control={form.control}
-                    name="roomId"
-                    label={t('fields.room')}
-                    queryKey={`rooms:${departmentId ?? ''}`}
-                    loadOptions={(q) => roomOptions(q, departmentId)}
-                    selectedOptions={catalogOption(company?.room)}
-                    resolveOption={resolveRoom}
-                    disabled={!departmentId}
-                    clearable
-                  />
-                </div>
-                {canQuickRoom && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    aria-label={t('fields.roomAdd')}
-                    title={t('fields.roomAdd')}
-                    disabled={!departmentId}
-                    onClick={() => setRoomDialog(true)}
-                  >
-                    <Plus />
-                  </Button>
-                )}
-              </div>
-              <TextField control={form.control} name="location" label={t('fields.location')} />
-              <AsyncSelectField
-                control={form.control}
-                name="deptContactUserId"
-                label={t('fields.deptContact')}
-                queryKey="dept-users"
-                loadOptions={(q) => userOptions(q)}
-                selectedOptions={userOption(company?.deptContact)}
-                resolveOption={resolveUser}
-                clearable
-              />
-              <AsyncSelectField
-                control={form.control}
-                name="staffInChargeUserId"
-                label={t('fields.staffInCharge')}
-                queryKey="staff"
-                loadOptions={(q) => userOptions(q)}
-                selectedOptions={userOption(company?.staffInCharge)}
-                resolveOption={resolveUser}
-                clearable
-              />
-              <TextField
-                control={form.control}
-                name="testTypes"
-                label={t('fields.testTypes')}
-                description={t('fields.testTypesHint')}
-              />
-              <NumberField
-                control={form.control}
-                name="throughputPerHour"
-                label={t('fields.throughputPerHour')}
-                min={0}
-              />
-              <div className="col-span-full">
-                <TextField control={form.control} name="notes" label={t('fields.notes')} />
-              </div>
             </div>
           </SectionCard>
           <SectionCard title={t('sections.specs')}>
